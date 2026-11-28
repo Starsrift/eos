@@ -111,7 +111,10 @@ def create_app(project_root: Path | None = None) -> FastAPI:
 
     @app.get("/")
     async def index() -> FileResponse:
-        return FileResponse(web_dir / "index.html")
+        return FileResponse(
+            web_dir / "index.html",
+            headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+        )
 
     @app.get("/api/health")
     async def health() -> dict[str, Any]:

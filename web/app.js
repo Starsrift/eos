@@ -239,7 +239,10 @@
       badge.className = "tag";
       badge.textContent = `未加载 · ${st.model_name}`;
     }
-    btnLoad.disabled = busy || Boolean(st.loaded);
+    const selected = $("ctrl-engine")?.value || "eos_deepseek";
+    const sameEngineLoaded = Boolean(st.loaded && st.active_engine === selected);
+    btnLoad.disabled = busy || sameEngineLoaded;
+    btnLoad.textContent = st.loaded && !sameEngineLoaded ? "切换并加载" : "加载到 GPU";
     btnUnload.disabled = busy || !Boolean(st.loaded);
     const btnSend = $("btn-send-chat");
     if (btnSend) btnSend.disabled = busy;
@@ -279,6 +282,15 @@
     const input = $("chat-input");
 
     const selectedEngine = () => engineSelect?.value || "eos_deepseek";
+
+    if (engineSelect) {
+      engineSelect.addEventListener("change", async () => {
+        try {
+          const res = await fetch("/api/chat/status");
+          if (res.ok) renderChatStatus(await res.json());
+        } catch (_) {}
+      });
+    }
 
     if (btnLoad) {
       btnLoad.addEventListener("click", async () => {
