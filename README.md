@@ -72,6 +72,12 @@ flowchart TB
   - **5 阶段 AI 全流程状态看板**：集中展示数据、底座、训练、评测与导出状态。
 - **确定性工程环境**：通过 `uv` + `pyproject.toml` + `uv.lock` 锁定经过实测验证的 CUDA PyTorch 与 HuggingFace 稳定版本组合，避免大版本漂移。
 
+<div align="center">
+  <img src="./docs/assets/gpu_monitor_console.png" alt="Eos 实时 GPU 监控与 AI 全流程控制台" width="96%">
+  <br>
+  <sub><b>Eos 实时 GPU 遥测与全流程 Web 控制台</b>（RTX 3070 8GB 实机运行截图：1 秒级算力/显存/温度/功耗曲线 + 6GB 预算红线动态评估）</sub>
+</div>
+
 ---
 
 ## 🚀 随硬件演进的模型矩阵
@@ -164,6 +170,7 @@ eos/
 │   └── multimodal_model.yaml                 # 多模态模型配置（Qwen2-VL-2B + 分辨率约束）
 ├── docs/                                     # 知识库与研发日志（原生适配 Obsidian 双链阅读）
 │   ├── 学习与实战安排.md                      # 唯一项目总览（路线图与各阶段文档总入口）
+│   ├── assets/                               # 控制台运行截图与展示配图
 │   ├── theory/                               # 理论原理讲义（如 01_大模型核心算法与流程.md）
 │   ├── experiments/                          # 各阶段详细实验步骤、实测数据与实验计划
 │   └── insights/                             # 各阶段“理论结合实践”深度学习感悟与复盘
