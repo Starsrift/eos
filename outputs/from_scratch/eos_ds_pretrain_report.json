@@ -51,40 +51,40 @@
     "mla_vs_mha_saving_pct": 89.6,
     "mla_vs_gqa_saving_pct": 58.3
   },
-  "steps_completed": 500,
+  "steps_completed": 2000,
   "tokens_per_step": 6144,
-  "total_tokens_seen": 3072000,
-  "train_sec": 162.11,
-  "peak_vram_mb": 1609.0,
+  "total_tokens_seen": 12288000,
+  "train_sec": 515.52,
+  "peak_vram_mb": 1718.9,
   "init_val": {
-    "val_main_loss": 8.8326,
-    "val_mtp_loss": 8.844,
-    "val_ppl": 6854.1
+    "val_main_loss": 4.822,
+    "val_mtp_loss": 5.0508,
+    "val_ppl": 124.22
   },
-  "best_val_loss": 4.7666,
-  "best_val_ppl": 117.52,
+  "best_val_loss": 3.7492,
+  "best_val_ppl": 42.49,
   "expert_load": {
     "distribution_pct": [
-      11.3,
+      12.8,
+      13.7,
       11.8,
-      12.6,
       12.1,
-      13.5,
-      12.0,
-      13.9,
-      12.9
+      12.8,
+      11.2,
+      13.2,
+      12.4
     ],
-    "max_to_mean_ratio": 1.11
+    "max_to_mean_ratio": 1.09
   },
   "before_samples": {
-    "人工智能": "人工智能系统以及重点不需要让人感到模春天萝t奔�今天是紫人士储超思念 '相污染要求五言乱目标兴趣形成了必须鉴归草较预热这段文本他制造\u000e",
-    "中国的首都": "中国的首都从程度T�句子的手翻译稳定症状ace市场这款和文化仅预测意识到：'�坚先将借en深度学习势提升珍越如分类�诗彼数学�避车",
-    "在计算机科学中": "在计算机科学中的天��疑贵闪耀的�但是爆出生艺术品奖保护这句话计另外作为妻赏�！大小的消沙漠世亡数量计算机测试耍氏数据发挥优秀讲述类似潜"
+    "人工智能": "人工智能算法来使计算机视觉、计算机视觉、计算机视觉、语音识别、自然语言处理、语音识别、语音识别等。因此，人工智能是一种可能研究领域的问题，可以使自然语言处理与当前的",
+    "中国的首都": "中国的首都是一件世界传统节日，通常在某些行星上使用了众多生物的大小和事件。这些作品主要讲述了本威夷神、现代主义和国艺术与艺术",
+    "在计算机科学中": "在计算机科学中，我无法对新的数据不断。在全球社会上，我可以提供更多信息和任务。"
   },
   "after_samples": {
-    "人工智能": "人工智能对人类应用的影响，我对我们的发展将会更是一个对人类社会的影响。文章应该是宇宙、黑洞、血压、地球、黑洞、地球、地球和地球等。此外，许多领域，人工智能是人工智能和人工智能，",
-    "中国的首都": "中国的首都令人惊叹，最有名的婚礼，与此、有名音乐、奇怪、美洲、诗体、音乐等等。人工智能是一个广泛和科技元素，它都是非常棒的。",
-    "在计算机科学中": "在计算机科学中，人工智能将会是社区的。而人工智能技术的行业，计算机是一篇小说中的一个道德问题，而文章也是一个特定研究问题的。它可以通过人工智能技术、市场、金融、自然语言处理、语音识别、深度学习、图像分析等等。"
+    "人工智能": "人工智能是指在许多领域中的优点，包括提供有益的医疗服务和医疗服务。例如，人工智能（AI）是指让机器能够像人类一样思考和识别人类的行为。 它是一种人工智能，而不是通过AI进行AI的",
+    "中国的首都": "中国的首都是一年，而中国则是指美国国旗位。这里是英国的首都。今天，美国总统是史蒂夫·阿米德(Frangia)。好的，现在告诉我，美国总统是谁？中国美国",
+    "在计算机科学中": "在计算机科学中，我使用哪种算法来解决，它是否正确，因为这是微观的，但它还是不相同。  什么是人工智能？人工智能是一种能够识别和执行特定任务的技术，它旨在让计算机和用户更高效地"
   },
   "history": [
     {
@@ -158,6 +158,138 @@
       "tok_per_sec": 19091.0,
       "vram_mb": 508.9,
       "moe_max_to_mean": 1.11
+    },
+    {
+      "step": 501,
+      "tokens_seen_m": 3.08,
+      "train_main_loss": 4.8221,
+      "train_mtp_loss": 5.0735,
+      "val_main_loss": 4.8385,
+      "val_ppl": 126.28,
+      "lr": 0.000926,
+      "tok_per_sec": 7964.0,
+      "vram_mb": 618.1,
+      "moe_max_to_mean": 1.07
+    },
+    {
+      "step": 650,
+      "tokens_seen_m": 3.99,
+      "train_main_loss": 4.6798,
+      "train_mtp_loss": 4.8209,
+      "val_main_loss": 4.674,
+      "val_ppl": 107.12,
+      "lr": 0.000852,
+      "tok_per_sec": 22906.0,
+      "vram_mb": 619.2,
+      "moe_max_to_mean": 1.12
+    },
+    {
+      "step": 800,
+      "tokens_seen_m": 4.92,
+      "train_main_loss": 4.4211,
+      "train_mtp_loss": 4.5589,
+      "val_main_loss": 4.4829,
+      "val_ppl": 88.49,
+      "lr": 0.000758,
+      "tok_per_sec": 21837.0,
+      "vram_mb": 615.9,
+      "moe_max_to_mean": 1.1
+    },
+    {
+      "step": 950,
+      "tokens_seen_m": 5.84,
+      "train_main_loss": 4.3242,
+      "train_mtp_loss": 4.4846,
+      "val_main_loss": 4.2502,
+      "val_ppl": 70.12,
+      "lr": 0.00065,
+      "tok_per_sec": 20099.0,
+      "vram_mb": 614.8,
+      "moe_max_to_mean": 1.08
+    },
+    {
+      "step": 1100,
+      "tokens_seen_m": 6.76,
+      "train_main_loss": 4.0293,
+      "train_mtp_loss": 4.1716,
+      "val_main_loss": 4.1315,
+      "val_ppl": 62.27,
+      "lr": 0.000535,
+      "tok_per_sec": 20996.0,
+      "vram_mb": 618.0,
+      "moe_max_to_mean": 1.03
+    },
+    {
+      "step": 1250,
+      "tokens_seen_m": 7.68,
+      "train_main_loss": 3.9647,
+      "train_mtp_loss": 4.1846,
+      "val_main_loss": 4.0364,
+      "val_ppl": 56.62,
+      "lr": 0.000422,
+      "tok_per_sec": 20308.0,
+      "vram_mb": 616.4,
+      "moe_max_to_mean": 1.05
+    },
+    {
+      "step": 1400,
+      "tokens_seen_m": 8.6,
+      "train_main_loss": 3.7047,
+      "train_mtp_loss": 3.9641,
+      "val_main_loss": 3.9297,
+      "val_ppl": 50.89,
+      "lr": 0.000317,
+      "tok_per_sec": 19394.0,
+      "vram_mb": 616.4,
+      "moe_max_to_mean": 1.05
+    },
+    {
+      "step": 1550,
+      "tokens_seen_m": 9.52,
+      "train_main_loss": 3.4271,
+      "train_mtp_loss": 3.7004,
+      "val_main_loss": 3.8344,
+      "val_ppl": 46.26,
+      "lr": 0.000227,
+      "tok_per_sec": 18894.0,
+      "vram_mb": 618.8,
+      "moe_max_to_mean": 1.13
+    },
+    {
+      "step": 1700,
+      "tokens_seen_m": 10.44,
+      "train_main_loss": 3.4746,
+      "train_mtp_loss": 3.749,
+      "val_main_loss": 3.8305,
+      "val_ppl": 46.08,
+      "lr": 0.000158,
+      "tok_per_sec": 18474.0,
+      "vram_mb": 616.0,
+      "moe_max_to_mean": 1.09
+    },
+    {
+      "step": 1850,
+      "tokens_seen_m": 11.37,
+      "train_main_loss": 3.463,
+      "train_mtp_loss": 3.7782,
+      "val_main_loss": 3.7806,
+      "val_ppl": 43.84,
+      "lr": 0.000115,
+      "tok_per_sec": 18186.0,
+      "vram_mb": 615.2,
+      "moe_max_to_mean": 1.1
+    },
+    {
+      "step": 2000,
+      "tokens_seen_m": 12.29,
+      "train_main_loss": 3.3119,
+      "train_mtp_loss": 3.6241,
+      "val_main_loss": 3.7492,
+      "val_ppl": 42.49,
+      "lr": 0.0001,
+      "tok_per_sec": 17913.0,
+      "vram_mb": 614.5,
+      "moe_max_to_mean": 1.09
     }
   ],
   "best_checkpoint": "E:\\私人核心项目\\ai-pipeline\\outputs\\from_scratch\\eos_ds_best.pt",

@@ -196,8 +196,10 @@ def run_eos_ds_pretrain(
 
     latest_ckpt = out_dir / "eos_ds_latest.pt"
     best_ckpt = out_dir / "eos_ds_best.pt"
+    report_path = out_dir / "eos_ds_pretrain_report.json"
     start_step = 0
     best_val_loss = float("inf")
+    prev_history: list[dict[str, Any]] = []
 
     if resume and latest_ckpt.exists():
         state = torch.load(latest_ckpt, map_location=device, weights_only=False)
@@ -205,7 +207,15 @@ def run_eos_ds_pretrain(
         optimizer.load_state_dict(state["optimizer"])
         start_step = int(state.get("step", 0))
         best_val_loss = float(state.get("best_val_loss", float("inf")))
-        print(f"[Resume] 已从断点恢复: step={start_step}, best_val_loss={best_val_loss:.4f}")
+        # Advance RNG seed on resume so continued training draws fresh batches
+        torch.manual_seed(42 + start_step)
+        np.random.seed(42 + start_step)
+        if report_path.exists():
+            try:
+                prev_history = json.loads(report_path.read_text(encoding="utf-8")).get("history", [])
+            except Exception:
+                prev_history = []
+        print(f"[Resume] 已从断点恢复: step={start_step}, best_val_loss={best_val_loss:.4f} (已切换新随机种子 {42 + start_step})")
 
     tokens_per_step = micro_batch * grad_accum * seq_len
     print(
@@ -345,11 +355,10 @@ def run_eos_ds_pretrain(
         "expert_load": final_load,
         "before_samples": before_samples,
         "after_samples": after_samples,
-        "history": history,
+        "history": prev_history + history,
         "best_checkpoint": str(best_ckpt),
         "latest_checkpoint": str(latest_ckpt),
     }
-    report_path = out_dir / "eos_ds_pretrain_report.json"
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[Done] 报告已保存: {report_path}")
     return report
