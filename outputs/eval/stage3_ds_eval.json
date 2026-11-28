@@ -1,6 +1,6 @@
 {
   "base_checkpoint": "E:\\私人核心项目\\ai-pipeline\\outputs\\from_scratch\\eos_ds_best.pt",
-  "peak_vram_mb": 1285.0,
+  "peak_vram_mb": 1283.5,
   "loss_mask_check": {
     "checked_samples": 5,
     "masked_prompt_tokens": 57,
@@ -26,47 +26,47 @@
     ]
   },
   "sft": {
-    "steps": 240,
-    "sec": 47.43,
-    "train_loss_start": 4.934,
-    "train_loss_end": 2.0808,
-    "val_loss": 3.294,
+    "steps": 260,
+    "sec": 65.44,
+    "train_loss_start": 4.9172,
+    "train_loss_end": 1.7029,
+    "val_loss": 2.5933,
     "adapter_path": "E:\\私人核心项目\\ai-pipeline\\models\\adapters\\eos_ds_sft_lora.pt"
   },
   "dpo": {
     "steps": 20,
-    "sec": 8.22,
+    "sec": 13.85,
     "start": {
-      "loss": 0.7791,
-      "dpo_term": 0.7517,
-      "nll_anchor": 0.1097,
-      "chosen_reward": -0.0906,
-      "rejected_reward": 0.0157,
-      "margin": -0.1063,
-      "accuracy": 0.2
+      "loss": 0.7148,
+      "dpo_term": 0.6928,
+      "nll_anchor": 0.0879,
+      "chosen_reward": -0.0841,
+      "rejected_reward": -0.0942,
+      "margin": 0.0101,
+      "accuracy": 0.8
     },
     "end": {
-      "loss": 0.0415,
-      "dpo_term": 0.0132,
-      "nll_anchor": 0.1128,
-      "chosen_reward": -0.1612,
-      "rejected_reward": -5.0084,
-      "margin": 4.8472,
+      "loss": 0.0478,
+      "dpo_term": 0.0222,
+      "nll_anchor": 0.1023,
+      "chosen_reward": -0.1782,
+      "rejected_reward": -4.1425,
+      "margin": 3.9644,
       "accuracy": 1.0
     },
     "adapter_path": "E:\\私人核心项目\\ai-pipeline\\models\\adapters\\eos_ds_dpo_lora.pt"
   },
   "grpo": {
-    "steps": 20,
-    "sec": 120.41,
+    "steps": 16,
+    "sec": 192.59,
     "group_size": 4,
-    "mean_reward_first_4": 0.812,
-    "mean_reward_last_4": 0.784,
+    "mean_reward_first_4": 0.85,
+    "mean_reward_last_4": 0.887,
     "adapter_path": "E:\\私人核心项目\\ai-pipeline\\models\\adapters\\eos_ds_grpo_lora.pt"
   },
   "merge_export": {
     "merged_layers": 54,
-    "max_logit_error": 7.62939453125e-06,
+    "max_logit_error": 1.239776611328125e-05,
     "export_path": "E:\\私人核心项目\\ai-pipeline\\models\\exports\\eos_ds_29m_merged.pt"
   },
   "four_way_eval": [
@@ -74,22 +74,22 @@
       "stage": "1_Base_Pretrained",
       "domain_qa_avg_score": 0.056,
       "dpo_preference_win_rate": 0.0,
-      "dpo_avg_logprob_margin": -106.2,
+      "dpo_avg_logprob_margin": -114.36,
       "grpo_avg_reward": 0.1,
       "sample_qa": [
         {
           "q": "什么是MLA注意力？",
-          "a": "例中，RI指数是指一个物体在0.2之间，而B点是物体的加速度。这个定律表明，一个物体在物体上发生的力，即物体所受的力作用。",
+          "a": "例的原理是，一个基本的能量是利用光能和能量来控制，而不存在于光的能量。在某些情况下，能量的能量会导致光线的能量，从而产生能量。",
           "score": 0.0
         },
         {
           "q": "DeepSeekMoE有哪些特点？",
-          "a": "中，它具有高品质、高品质、高品质、高品质、高品质、高品质的品牌，能够满足不同品牌的需求。此外，它还具有高品质、高品质、高品质、高品质、高品质的品牌，能够满足不同",
+          "a": "好意思，可以说是现代社会中不可或缺的。它是一种高品质、高品质、高品质、高品质的品牌，能够满足不同品牌的需求和需求。此外，它还具有高品质、高品质、高品质、高品质、",
           "score": 0.0
         },
         {
           "q": "什么是GRPO算法？",
-          "a": "例：在计算机视觉中，RGPT是一种基于神经网络的训练模型，它通过对大量数据进行训练，从而提高模型的准确性和准确性。它可以通过对数据进行训练和训练，以提高模型的准确性和效率。",
+          "a": "例：在计算机视觉中，RGP是计算机系统中常见的分支，它通过对数据进行训练，可以自动识别和处理大量数据，从而实现更高效的预测。RNASA的区别在于，在计算机视觉中，RGP",
           "score": 0.0
         }
       ],
@@ -101,7 +101,7 @@
         },
         {
           "prompt": "什么是GRPO算法？请按[结论]开头简洁回答。",
-          "reply": "机是一种基于神经网络的计算机，它通过对大量数据进行训练，并通过对数据进行训练和预测。它通常用于训练数据，如数据分析、数据分析、数据分析等。在数据分析中，我们使用",
+          "reply": "机是一种基于数据结构的机器学习算法，它利用神经网络来预测数据，从而实现更复杂的预测。它可以通过对数据进行预测和预测，从而提高预测的准确性。",
           "reward": 0.1
         }
       ]
@@ -110,8 +110,8 @@
       "stage": "2_After_LoRA_SFT",
       "domain_qa_avg_score": 1.0,
       "dpo_preference_win_rate": 1.0,
-      "dpo_avg_logprob_margin": 118.77,
-      "grpo_avg_reward": 0.8,
+      "dpo_avg_logprob_margin": 124.48,
+      "grpo_avg_reward": 0.825,
       "sample_qa": [
         {
           "q": "什么是MLA注意力？",
@@ -146,8 +146,8 @@
       "stage": "3_After_DPO",
       "domain_qa_avg_score": 1.0,
       "dpo_preference_win_rate": 1.0,
-      "dpo_avg_logprob_margin": 169.95,
-      "grpo_avg_reward": 0.8,
+      "dpo_avg_logprob_margin": 172.45,
+      "grpo_avg_reward": 0.825,
       "sample_qa": [
         {
           "q": "什么是MLA注意力？",
@@ -182,8 +182,8 @@
       "stage": "4_After_GRPO",
       "domain_qa_avg_score": 1.0,
       "dpo_preference_win_rate": 1.0,
-      "dpo_avg_logprob_margin": 163.22,
-      "grpo_avg_reward": 0.9,
+      "dpo_avg_logprob_margin": 169.36,
+      "grpo_avg_reward": 0.825,
       "sample_qa": [
         {
           "q": "什么是MLA注意力？",

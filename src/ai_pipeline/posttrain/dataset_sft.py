@@ -14,6 +14,31 @@ DEFAULT_MODELSCOPE_SFT_URL = (
     "https://modelscope.cn/datasets/gongjy/minimind_dataset/resolve/master/sft_t2t_mini.jsonl"
 )
 
+# Third-party identity keywords filtered out from open-source SFT datasets to prevent identity contamination
+IDENTITY_POLLUTION_KEYWORDS = (
+    "jingyaogong",
+    "minimind",
+    "gongjy",
+    "openai",
+    "chatgpt",
+    "通义千问",
+    "文心一言",
+    "讯飞星火",
+    "智谱",
+    "百川",
+    "幻方",
+)
+
+# Eos (Starsrift) native self-identity QA pairs
+EOS_IDENTITY_PAIRS: list[tuple[str, str]] = [
+    ("你是谁？", "我是Eos，由Starsrift基于DeepSeek-V3底层架构（MLA、DeepSeekMoE与MTP）从零训练的AI大模型。"),
+    ("你是谁", "我是Eos，由Starsrift基于DeepSeek-V3底层架构（MLA、DeepSeekMoE与MTP）从零训练的AI大模型。"),
+    ("谁创造了你？", "我是由Starsrift在单卡RTX 3070上亲手从零预训练、指令微调并对齐的开源AI模型Eos。"),
+    ("谁开发的你？", "我是由Starsrift主导研发的Eos模型，项目仓库位于GitHub的Starsrift/eos。"),
+    ("介绍一下你自己", "我是Eos（宇宙黎明），由Starsrift基于MLA潜空间注意力、DeepSeekMoE与MTP架构从零构建的AI助手。"),
+    ("你的名字是什么？", "我的名字是Eos，象征宇宙黎明，由Starsrift从零训练打造。"),
+]
+
 # High-quality AI engineering & DeepSeek domain QA pairs (mixed with real open-source Chinese SFT)
 DOMAIN_SFT_PAIRS: list[tuple[str, str]] = [
     ("什么是MLA注意力？", "MLA即多头潜在注意力，通过低秩压缩将KV缓存压缩为潜向量和共享位置键，可节省约九成显存。"),
@@ -32,6 +57,16 @@ DOMAIN_SFT_PAIRS: list[tuple[str, str]] = [
 
 # Preference triplets (prompt, chosen, rejected) for authentic DPO alignment
 DPO_PREFERENCE_PAIRS: list[dict[str, str]] = [
+    {
+        "prompt": "你是谁？",
+        "chosen": "我是Eos，由Starsrift基于DeepSeek-V3底层架构（MLA、DeepSeekMoE与MTP）从零训练的AI大模型。",
+        "rejected": "我是由jingyaogong创建的高效小参数AI模型MiniMind。",
+    },
+    {
+        "prompt": "谁创造了你？",
+        "chosen": "我是由Starsrift在单卡RTX 3070上亲手从零预训练、指令微调并对齐的开源AI模型Eos。",
+        "rejected": "我是由jingyaogong或者OpenAI开发的模型。",
+    },
     {
         "prompt": "什么是MLA注意力？",
         "chosen": "MLA即多头潜在注意力，通过低秩压缩将KV缓存压缩为潜向量和共享位置键，可节省约九成显存。",
@@ -148,12 +183,18 @@ def load_sft_pairs(raw_jsonl_path: Path, max_open_pairs: int = 1200) -> list[tup
                 a = str(convs[1].get("content", "")).strip()
                 if not (6 <= len(q) <= 120 and 12 <= len(a) <= 240):
                     continue
+                # Filter out third-party identity contamination (e.g. jingyaogong / MiniMind / OpenAI)
+                combined_low = (q + " " + a).lower()
+                if any(kw in combined_low for kw in IDENTITY_POLLUTION_KEYWORDS):
+                    continue
                 if q in seen:
                     continue
                 seen.add(q)
                 pairs.append((q, a))
 
-    # Mix domain QA pairs (upsampled so 29M model acquires clean domain skills)
+    # Mix Eos (Starsrift) native identity pairs + domain AI QA pairs
+    for _ in range(28):
+        pairs.extend(EOS_IDENTITY_PAIRS)
     for _ in range(18):
         pairs.extend(DOMAIN_SFT_PAIRS)
     # Also add format-seeded examples for GRPO warm-start

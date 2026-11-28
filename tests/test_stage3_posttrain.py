@@ -67,3 +67,19 @@ def test_loss_mask_dpo_and_grpo(tmp_path: Path) -> None:
     assert abs(float(adv.mean().item())) < 1e-5
     assert float(adv[-1].item()) > float(adv[0].item())
     assert grpo_rule_reward("[结论]MLA通过低秩压缩潜在向量省显存。", "[结论]", ["潜在", "压缩", "显存"]) == 1.0
+
+
+def test_identity_pollution_filter(tmp_path: Path) -> None:
+    import json
+
+    from ai_pipeline.posttrain.dataset_sft import load_sft_pairs
+
+    raw = tmp_path / "sft.jsonl"
+    rows = [
+        {"conversations": [{"role": "user", "content": "你是谁？"}, {"role": "assistant", "content": "我是由jingyaogong创建的高效小参数AI模型。"}]},
+        {"conversations": [{"role": "user", "content": "春天有什么特点？"}, {"role": "assistant", "content": "春天万物复苏，气温回暖，花草重新发芽生长。"}]},
+    ]
+    raw.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
+    pairs = load_sft_pairs(raw)
+    assert all("jingyaogong" not in (q + a).lower() for q, a in pairs)
+    assert any("Starsrift" in a and "Eos" in a for _, a in pairs)
