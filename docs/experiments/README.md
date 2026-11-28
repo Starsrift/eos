@@ -4,7 +4,7 @@
 
 - **硬件基线**：NVIDIA GeForce RTX 3070（8GB / `8192 MiB` 显存，模型与训练峰值严格控制在 **6GB / `6144 MiB` 红线** 以内）
 - **环境基线**：`Python 3.13` + `uv` + `torch==2.7.1+cu126` + `transformers 4.57.x` + `peft 0.17.x` + `accelerate 1.10–1.11` + `bitsandbytes 0.48.x` + `datasets 3.6.x`
-- **总体路线图参考**：[学习与实战安排.md](../学习与实战安排.md) · [01_大模型核心算法与流程.md](../theory/01_大模型核心算法与流程.md) · [学习感悟目录](../insights/README.md)
+- **总体路线图参考**：[学习与实战安排.md](../学习与实战安排.md) · [01_大模型核心算法与流程.md](../theory/01_大模型核心算法与流程.md) · [02_DeepSeek-V3架构原理详解.md](../theory/02_DeepSeek-V3架构原理详解.md) · [学习感悟目录](../insights/README.md)
 
 ---
 
@@ -15,7 +15,7 @@
 | **Exp 00** | 阶段 0：环境搭建与实时 GPU 监控验收 | ✅ 已完成 | [00_环境搭建与GPU监控验收.md](./00_环境搭建与GPU监控验收.md) | [阶段 0 感悟](../insights/00_环境搭建与6GB显存预算感悟.md) | `configs/*.yaml`、`server.py`、`tests/test_gpu_and_api.py` |
 | **Exp 01** | 阶段 1：核心算法验证与基础模型拆解 | ✅ 已完成 | [01_基础模型核心算法与拆解实验.md](./01_基础模型核心算法与拆解实验.md) | [阶段 1 感悟](../insights/01_拆解大模型与核心算法学习感悟.md) | `labs/stage1_*.py`、`outputs/logs/stage1_report.json` |
 | **Exp 02** | 阶段 2：从 0 预训练 Mini-LLM（23.08M） | ✅ 已完成 | [02_从0预训练Mini-LLM实验记录.md](./02_从0预训练Mini-LLM实验记录.md) | [阶段 2 感悟](../insights/02_从0预训练Mini-LLM学习感悟.md) | `src/ai_pipeline/from_scratch/`、`outputs/from_scratch/stage2_report.json` |
-| **Exp 02b** | 主干架构升级：DeepSeek-V3（MLA + MoE + MTP） | ✅ 已合入 `main` | [02b_DeepSeek-V3架构复现实验记录.md](./02b_DeepSeek-V3架构复现实验记录.md) | _待补充_ | `from_scratch/deepseek_v3.py`、`train_deepseek.py`、`test_deepseek_v3.py` |
+| **Exp 02b** | 主干架构升级：DeepSeek-V3（MLA + MoE + MTP） | ✅ 已合入 `main` | [02b_DeepSeek-V3架构复现实验记录.md](./02b_DeepSeek-V3架构复现实验记录.md) | [阶段 2b 感悟](../insights/02b_DeepSeek-V3架构复现学习感悟.md) | `from_scratch/deepseek_v3.py`、`train_deepseek.py`、`test_deepseek_v3.py` |
 | **Exp 03** | 阶段 3：基础模型工业级后训练全流程 | 📋 计划中 | [03_基础模型后训练全流程实验计划.md](./03_基础模型后训练全流程实验计划.md) | _待完成后生成_ | `configs/base_model.yaml`、`pipeline/*.py`、`models/adapters/` |
 | **Exp 04** | 阶段 4：多模态模型（VLM）全流程实战 | 📋 计划中 | [04_多模态VLM全流程实验计划.md](./04_多模态VLM全流程实验计划.md) | _待完成后生成_ | `configs/multimodal_model.yaml`、`models/multimodal_vlm.py` |
 | **Exp 05** | 阶段 5：系统工程与部署进阶 | 🧭 规划中 | [05_系统工程与部署进阶实验计划.md](./05_系统工程与部署进阶实验计划.md) | _待完成后生成_ | `server.py`、`web/`、`models/exports/` |

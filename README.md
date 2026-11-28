@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B%20%7C%203.13-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/PyTorch-2.7.1%2Bcu126-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch">
   <img src="https://img.shields.io/badge/Hardware%20Baseline-RTX%203070%208GB%20(6GB%20Budget)-76B900?style=flat-square&logo=nvidia&logoColor=white" alt="GPU">
-  <img src="https://img.shields.io/badge/Eos--23M-From%20Scratch-blueviolet?style=flat-square" alt="Eos-23M">
+  <img src="https://img.shields.io/badge/Architecture-DeepSeek--V3%20(MLA%20%2B%20MoE%20%2B%20MTP)-blueviolet?style=flat-square" alt="Eos-DeepSeek">
 </p>
 
 <p align="center">
@@ -41,16 +41,18 @@ flowchart TB
     ROOT --> P3["3. 垂直领域能力\nDomain SFT / QLoRA / DPO"]
     ROOT --> P4["4. 工程底座与实时监控\nGPU Telemetry + 预算控制 + 评测导出"]
 
-    P1 --> P1D["自定义 BPE · RMSNorm · RoPE · GQA · SwiGLU\n从 23M 起步 → 随算力扩展至 100M / 500M / 1B+"]
+    P1 --> P1D["DeepSeek-V3 底座: MLA · DeepSeekMoE · Aux-Loss-Free · MTP\n从 27M-A12M 起步 → 随算力扩展至 100M / 500M / 1B+"]
     P2 --> P2D["ViT 视觉编码 · Projector 对齐 · LLM 解码\n分辨率显存精控 · 图文理解 / OCR / 表格图表"]
     P3 --> P3D["数据清洗 · Assistant Loss Mask (-100)\n4-bit QLoRA · DPO 偏好对齐 · 防退化评测"]
     P4 --> P4D["1秒级 WebSocket GPU 遥测控制台\n6GB 显存红线守护 · CPU 权重合并 · 量化部署"]
 ```
 
 ### 1. 🧠 通用模型能力（General LLM）
-- **纯 PyTorch 白盒从 0 构建**：不依赖黑盒训练框架，亲手实现与主流现代大模型（Qwen2.5 / Llama 3）同构的 Decoder-Only Transformer：`Byte-Level BPE` + `RMSNorm` + `RoPE` + `GQA` + `SDPA Causal Attention` + `SwiGLU` + `Embedding 权重共享`。
-- **完整生命周期**：打通 `Tokenizer 训练 → Pre-training 预训练 → Full SFT 指令微调 → 偏好对齐（DPO / RL）` 全流程。
-- **随算力平滑扩容**：代码内置可伸缩配置预设，单卡 8GB 可秒级跑通 `Eos-23M`，未来升级至 24GB 单卡或多卡节点时，无需推倒重写即可无缝扩容参数量、上下文窗口与语料规模。
+- **纯 PyTorch 白盒双架构实现（已升级 DeepSeek-V3 主干）**：不依赖黑盒训练框架，完整手写两代主流现代大模型架构：
+  - **经典 Dense 基线（`Eos-23M`）**：`Byte-Level BPE` + `RMSNorm` + `RoPE` + `GQA` + `SDPA` + `SwiGLU`；
+  - **前沿稀疏主干（`Eos-DeepSeek-Mini`）**：完整复现 **DeepSeek-V3** 四大核心——**MLA 多头潜在注意力（Decoupled RoPE）** + **DeepSeekMoE（共享专家 + 细粒度 Top-K 路由专家）** + **Aux-Loss-Free 无辅助损失负载均衡** + **MTP 多词元预测**。
+- **完整生命周期**：打通 `Tokenizer 训练 → Pre-training 预训练 → Full SFT 指令微调 → 偏好对齐（DPO / GRPO）` 全流程。
+- **随算力平滑扩容**：代码内置可伸缩配置，单卡 8GB 可快速跑通 `Eos-DeepSeek-Mini`（`27.01M` 总参 / `12.0M` 激活），未来升级至 24GB 单卡或多卡节点时，无需重写底层即可无缝扩展专家规模、上下文长度与语料量级。
 
 ### 2. 🖼️ 多模态系列能力（Multimodal VLM）
 - **三段式图文联合架构**：`Vision Encoder (ViT)` 视觉特征提取 → `Projector / Merger` 跨模态对齐 → `LLM Decoder` 联合自回归生成。
@@ -86,7 +88,7 @@ flowchart TB
 
 | 演进纪元 | 目标硬件算力 | 通用模型路线（Eos LLM） | 多模态路线（Eos-VL） | 垂直领域路线（Domain） | 当前状态 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Epoch 1 · 黎明起点** | 单卡 **8GB VRAM**<br>（当前基线：RTX 3070，6GB 红线） | `Eos-Tiny (3.6M)` / **`Eos-23M`** 从 0 预训练 + 轻量 SFT | `Qwen2-VL-2B` 架构拆解、分辨率实验、冻结 ViT QLoRA | `Qwen2.5-1.5B` 4-bit QLoRA + DPO + 评测 + CPU 导出 | 🔥 **进行中（阶段 0–2 已完成）** |
+| **Epoch 1 · 黎明起点** | 单卡 **8GB VRAM**<br>（当前基线：RTX 3070，6GB 红线） | `Eos-23M (GQA Dense)` → **`Eos-DeepSeek-Mini (27M-A12M)`** 从 0 预训练 + SFT | 基于 DS 底座自研 `Eos-VL`（ViT+Projector+MLA）+ `Qwen2-VL-2B` 对照 | `Eos-DeepSeek` LoRA/SFT/DPO/**GRPO** + `1.5B` 4-bit QLoRA 对照 | 🔥 **进行中（阶段 0–2b 已合入 `main`）** |
 | **Epoch 2 · 算力进阶** | 单卡 **16GB–24GB VRAM**<br>（如 RTX 4090 / 3090 / 5090） | **`Eos-100M ~ 300M`**（Dense / Sparse MoE）百兆~GB 级大语料预训练 | 高分辨率多图 VLM 微调 + 探索自研 `Eos-VL` 视觉投影联合训练 | 7B 级基座领域微调 + 长上下文（4K–8K）+ 推理对齐（GRPO） | 🧭 **规划中** |
 | **Epoch 3 · 集群跃迁** | **多卡 / 48GB+ VRAM**<br>（本地工作站 / 云端算力节点） | **`Eos-1B+`** 通用语言基座 + 长度外推（YaRN）+ 全链路对齐 | 原生多模态统一架构（图文/文档/多轮视觉推理） | 领域大模型集群化微调 + RAG / Agent 工具调用 + 量化高并发服务 | 🔭 **远期愿景** |
 
@@ -105,16 +107,24 @@ flowchart TB
 - **显存量化实测**：`FP16` 加载 `2944.4 MiB` → **`4-bit NF4`** 加载 **`1101.7 MiB`**，直接节省 **`62.6%`（`1842.7 MiB`）**。
 - **手写底层解码实测**：开启 KV Cache 后，36 Token 短序列生成速度由 `10.80 tok/s` 提升至 **`14.08 tok/s`（`1.30×`）**；实证了不套 ChatML 模板会导致 Instruct 模型退化为“试卷续写”。
 
-### 阶段 2：`Eos-23M` 从 0 预训练与轻量 SFT（✅ 已完成）
-- **模型规格**：`23,077,376`（`23.08M`）参数 · 8 层 · `dim=512` · GQA `8:2` · SwiGLU `1408` · Byte-Level BPE 自定义词表。
-- **训练性能**：160 步预训练耗时 **`6.77s`** · 吞吐 **`36,335 tok/s`** · 峰值显存仅 **`702.5 MiB`**。
-- **收敛验证**：Pre-training Loss 从 **`7.0419`**（精准贴合理论随机值 $\ln 1024 \approx 6.93$）降至 **`0.0088`**；轻量 SFT（`-100` Loss Mask）60 步 Loss 从 `1.3623` 降至 **`0.0005`**。
+### 阶段 2 & 2b：`Eos-23M` 与 `Eos-DeepSeek-Mini`（DeepSeek-V3 主干）同机实测对比（✅ 已合入 `main`）
 
-| 训练阶段 | 输入 Prompt | `Eos-23M` 真实生成输出 |
+| 对比维度 | `Eos-23M`（GQA Dense 基线） | `Eos-DeepSeek-Mini`（**`main` 主干：MLA + MoE + MTP**） | 核心提升 |
+| :--- | :--- | :--- | :--- |
+| **总参数量** | `23.08M` | **`27.01M`**（含 `1.74M` MTP 模块） | 更大稀疏知识容量 |
+| **单 Token 激活参数** | `23.08M` (`100%`) | **`12.0M` (`44.4%`)** | 稀疏专家显著降低单 Token 计算量 |
+| **KV Cache / Token / 层 (FP16)** | `384 B` (GQA 8:2) / `1536 B` (MHA) | **`160 B` (MLA)** | **比 MHA 省 89.6%，比 GQA 再省 58.3%** |
+| **Step 20 主 Loss** | `3.6479` | **`0.2409`**（MTP Loss `0.3320`） | MTP 多词元监督带来极速早期收敛 |
+| **最终预训练 Loss** | `0.0088` (160 步 / `6.77s`) | **`0.0092`**（MTP `0.0044`，180 步 / `34.03s`） | 主头与 $t+2$ 预测头同步收敛 |
+| **轻量 SFT Loss（`-100` 掩码）** | `1.3623 → 0.0005` | **`1.4661 → 0.0007`** | 完整对齐 `<\|user\|>/<\|assistant\|>` 问答 |
+| **峰值显存 (RTX 3070)** | `702.5 MiB` | **`777.5 MiB`** | 仅为 6GB 红线的 `12.7%` |
+| **8 专家负载均衡 (`max/mean`)** | — (Dense) | `1.20× →` **`1.03×`**（各专家 `11.9%–12.9%`） | Aux-Loss-Free 零惩罚实现近乎完美均衡 |
+
+| 训练阶段 | 输入 Prompt | 自研模型真实生成输出 |
 | :--- | :--- | :--- |
 | **Step 0（纯随机权重）** | `分组查询注意力GQA` | `分组查询注意力GQA入为通过无一查点...`（非法 UTF-8 乱码） |
-| **Pre-train 160 步后** | `分组查询注意力GQA` | `分组查询注意力GQA，在保持模型表达能力的同时大幅压缩推理阶段的KV缓存显存。` |
-| **轻量 SFT 60 步后** | `<\|user\|>什么是GQA？<\|assistant\|>` | `什么是GQA？分组查询注意力GQA让多个查询头共享少量键值头，能大幅压缩推理阶段的KV缓存显存。` |
+| **Pre-train 后** | `分组查询注意力GQA` | `分组查询注意力GQA，在保持模型表达能力的同时大幅压缩推理阶段的KV缓存显存。` |
+| **轻量 SFT 后** | `<\|user\|>什么是GQA？<\|assistant\|>` | `什么是GQA？分组查询注意力GQA让多个查询头共享少量键值头，能大幅压缩推理阶段的KV缓存显存。` |
 
 ---
 
@@ -148,13 +158,16 @@ uv run python -m ai_pipeline.labs.stage1_core_algorithms
 # [阶段 1B] 下载并全维度拆解 Qwen2.5-1.5B-Instruct（分词 / 参数 / FP16 vs NF4 显存 / KV Cache / 手写采样）
 uv run python -m ai_pipeline.labs.stage1_dissect_base
 
-# [阶段 2] 从 0 训练 Eos-23M（BPE 分词器 + 预训练 + Assistant Loss Mask 轻量 SFT）
+# [阶段 2] 从 0 训练 Eos-23M（GQA Dense 基线 + 轻量 SFT）
 uv run python -m ai_pipeline.from_scratch.pretrain --preset mini20m --steps 160
 
-# [阶段 2 拓展] 接入自定义中文大语料与 6400 词表训练
-uv run python -m ai_pipeline.from_scratch.pretrain --preset mini20m --corpus data/raw/your_corpus.txt --vocab-size 6400 --seq-len 256 --steps 3000
+# [阶段 2b · 主干] 从 0 训练 Eos-DeepSeek-Mini（MLA + DeepSeekMoE + Aux-Loss-Free + MTP）
+uv run python -m ai_pipeline.from_scratch.train_deepseek --steps 180
 
-# 运行自动化测试
+# [拓展] 接入自定义中文大语料训练
+uv run python -m ai_pipeline.from_scratch.train_deepseek --corpus data/raw/your_corpus.txt --seq-len 256 --steps 3000
+
+# 运行全部自动化与架构单元测试
 uv run pytest -v
 ```
 
@@ -171,14 +184,16 @@ eos/
 ├── docs/                                     # 知识库与研发日志（原生适配 Obsidian 双链阅读）
 │   ├── 学习与实战安排.md                      # 唯一项目总览（路线图与各阶段文档总入口）
 │   ├── assets/                               # 控制台运行截图与展示配图
-│   ├── theory/                               # 理论原理讲义（如 01_大模型核心算法与流程.md）
+│   ├── theory/                               # 理论原理讲义（01 核心算法、02 DeepSeek-V3 架构原理）
 │   ├── experiments/                          # 各阶段详细实验步骤、实测数据与实验计划
 │   └── insights/                             # 各阶段“理论结合实践”深度学习感悟与复盘
 ├── src/ai_pipeline/
 │   ├── from_scratch/                         # 🌌 Eos 从 0 预训练核心实现（纯 PyTorch 白盒）
 │   │   ├── tokenizer_train.py                # 自定义 Byte-Level BPE 分词器训练
-│   │   ├── model.py                          # RMSNorm + RoPE + GQA + SDPA + SwiGLU 架构
-│   │   └── pretrain.py                       # Pre-training + AMP + Warmup/Cosine + 轻量 SFT
+│   │   ├── model.py                          # GQA Dense 基线（Eos-23M）
+│   │   ├── pretrain.py                       # Dense 基线预训练 + 轻量 SFT
+│   │   ├── deepseek_v3.py                    # DeepSeek-V3 主干（MLA + DeepSeekMoE + Aux-Loss-Free + MTP）
+│   │   └── train_deepseek.py                 # Eos-DeepSeek-Mini 预训练、负载均衡追踪与 SFT 评测
 │   ├── labs/                                 # 算法验证与开源模型拆解实验室
 │   ├── models/                               # 基础 LLM 与多模态 VLM 统一封装与显存注册表
 │   ├── monitor/                              # NVML / nvidia-smi 实时 GPU 与系统遥测引擎
@@ -199,8 +214,8 @@ eos/
 本项目遵循 **“总览统筹 → 理论打底 → 逐步实操 → 复盘感悟”** 的闭环沉淀方式，全部文档统一维护在 `docs/` 下：
 
 - **项目总览**：[docs/学习与实战安排.md](./docs/学习与实战安排.md)
-- **理论讲义**：[docs/theory/01_大模型核心算法与流程.md](./docs/theory/01_大模型核心算法与流程.md)
-- **实验步骤与计划目录**：[docs/experiments/README.md](./docs/experiments/README.md)（含已完成阶段 0–2 实测全记录、阶段 3–5 详细计划与标准模板）
+- **理论讲义**：[01_大模型核心算法与流程.md](./docs/theory/01_大模型核心算法与流程.md) · [02_DeepSeek-V3架构原理详解.md](./docs/theory/02_DeepSeek-V3架构原理详解.md)
+- **实验步骤与计划目录**：[docs/experiments/README.md](./docs/experiments/README.md)（含已完成阶段 0–2b 实测全记录、阶段 3–5 详细计划与标准模板）
 - **理论结合实践感悟**：[docs/insights/README.md](./docs/insights/README.md)（沉淀每个阶段从理论公式到真实 GPU 现象的深度复盘）
 
 ---
@@ -209,8 +224,9 @@ eos/
 
 - [x] **阶段 0**：工程骨架、CUDA 稳定依赖锁、6GB 显存红线与 1 秒级实时 GPU 监控控制台
 - [x] **阶段 1**：核心算法零下载白盒验证 + `Qwen2.5-1.5B-Instruct` 全维度拆解实测
-- [x] **阶段 2**：`Eos-23M` 从 0 预训练（自定义 BPE + 现代 Transformer + AMP + 轻量 SFT）
-- [ ] **阶段 3**：垂直领域后训练闭环（数据工程 + Assistant Loss Mask + 4-bit QLoRA 消融 + DPO + 自动评测 + CPU 权重合并）
-- [ ] **阶段 4**：多模态系列实战（`Qwen2-VL-2B` 拆解 + 分辨率显存实验 + 冻结 ViT 微调 + 图文评测）
+- [x] **阶段 2**：`Eos-23M` 从 0 预训练（自定义 BPE + GQA Dense + AMP + 轻量 SFT）
+- [x] **阶段 2b**：**DeepSeek-V3 主干架构升级**（MLA + DeepSeekMoE + Aux-Loss-Free + MTP，验收合入 `main`）
+- [ ] **阶段 3**（`exp/stage3-qlora-grpo`）：垂直领域后训练闭环（数据工程 + Assistant Loss Mask + 4-bit QLoRA 消融 + DPO/GRPO + 自动评测 + CPU 权重合并）
+- [ ] **阶段 4**（`exp/stage4-vlm-mrope`）：多模态系列实战（`Qwen2-VL-2B` 拆解 + M-RoPE / 分辨率显存实验 + 冻结 ViT 微调 + 图文评测）
 - [ ] **阶段 5**：本地对话/识图 API 集成至 Web 控制台、RAG & Tool Calling 编排、INT4/AWQ/GGUF 吞吐压测
 - [ ] **算力升级演进**：随硬件升级逐步推进 `Eos-100M+`、Sparse MoE、原生多模态 `Eos-VL` 与长上下文推理对齐
