@@ -11,6 +11,9 @@
   - 双引擎控制台服务端与前端：[server.py](../../src/ai_pipeline/server.py) · [web/index.html](../../web/index.html) · [web/app.js](../../web/app.js)
   - 单元测试：[tests/test_stage4_serving.py](../../tests/test_stage4_serving.py)
   - 压测 JSON 报告：[outputs/eval/stage4_serving_benchmark.json](../../outputs/eval/stage4_serving_benchmark.json)
+- **配套理论与感悟**：
+  - 架构原理讲义：[02_DeepSeek-V3架构原理详解.md](../theory/02_DeepSeek-V3架构原理详解.md)
+  - 学习感悟复盘：[04_DeepSeek原生推理优化与全栈系统学习感悟.md](../insights/04_DeepSeek原生推理优化与全栈系统学习感悟.md)
 
 ---
 

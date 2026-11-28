@@ -88,7 +88,7 @@ flowchart TB
 
 | 演进纪元 | 目标硬件算力 | 通用模型路线（Eos LLM） | 多模态路线（Eos-VL） | 垂直领域路线（Domain） | 当前状态 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Epoch 1 · 黎明起点** | 单卡 **8GB VRAM**<br>（当前基线：RTX 3070，6GB 红线） | `Eos-23M (GQA)` → **`Eos-DeepSeek-29M`**（30MB 真实中文语料预训练 `Val PPL 42.49`） | _基础阶段聚焦纯文本 LLM（留待 Epoch 2 展开）_ | **`Eos-DeepSeek-29M`** LoRA SFT → DPO+NLL → **GRPO** → 无损合并导出 | 🔥 **进行中（阶段 0–3 已完成）** |
+| **Epoch 1 · 黎明起点** | 单卡 **8GB VRAM**<br>（当前基线：RTX 3070，6GB 红线） | `Eos-23M (GQA)` → **`Eos-DeepSeek-29M`**（30MB 真实中文语料预训练 `Val PPL 42.49`） | _基础阶段聚焦纯文本 LLM（留待 Epoch 2 展开）_ | **`Eos-DeepSeek-29M`** LoRA SFT → DPO+NLL → **GRPO** → MLA/MTP + RAG/Agent 控制台上线 | ✅ **基础主线已完成（阶段 0–4 全部合入 `main`）** |
 | **Epoch 2 · 算力进阶** | 单卡 **16GB–24GB VRAM**<br>（如 RTX 4090 / 3090 / 5090） | **`Eos-100M ~ 300M`**（Dense / Sparse MoE）百兆~GB 级大语料预训练 | 高分辨率多图 VLM 微调 + 探索自研 `Eos-VL` 视觉投影联合训练 | 7B 级基座领域微调 + 长上下文（4K–8K）+ 推理对齐（GRPO） | 🧭 **规划中** |
 | **Epoch 3 · 集群跃迁** | **多卡 / 48GB+ VRAM**<br>（本地工作站 / 云端算力节点） | **`Eos-1B+`** 通用语言基座 + 长度外推（YaRN）+ 全链路对齐 | 原生多模态统一架构（图文/文档/多轮视觉推理） | 领域大模型集群化微调 + RAG / Agent 工具调用 + 量化高并发服务 | 🔭 **远期愿景** |
 
@@ -142,6 +142,11 @@ flowchart TB
 | **4. DeepSeek-R1 GRPO** | `G=4` 组采样，**零 Critic**，规则奖励 + `kl_beta=0.08` | **`1.000`** | **`100.0%`** | `+163.22` | **`0.900`** (**9×**) | `120.41s` |
 | **5. 无损合并导出** | 54 层 `LoRALinear` 合并回 `nn.Linear` → `eos_ds_29m_merged.pt` | 最大 Logits 误差 **`7.63e-06`** | — | — | 部署零额外延迟 | `< 1s` |
 
+### 阶段 4：DeepSeek 原生推理优化、RAG/Agent 与双引擎控制台（✅ 已合入 `main`，`12/12` 单测）
+- **显存与缓存实测**：`eos_ds_29m_merged.pt` 权重 FP32 `110.91 MB` → **FP16 `55.46 MB`**；MLA 压缩 KV Cache（41 Tokens）仅占 **`47,040 B`**（对比等效 MHA `451,584 B` **节省 `89.6%`**），与无缓存基线 **`100%` 逐 Token 一致**。
+- **MTP 无损投机解码**：Depth=1 投机解码减少前向次数 `41 → 37`（接受率 `11.1%`，`100%` 逐 Token 一致），并实证 SFT 同步微调 MTP 头的重要性。
+- **全栈应用上线**：零依赖 BM25 本地知识库索引 **`219`** 个项目文档块 + 3 工具安全 Agent（实时 GPU 监控 / AST 算术 / 文档检索）+ Web 控制台支持 `Eos-DeepSeek-29M` 与 `Qwen2.5-1.5B` 双引擎热切换。
+
 ---
 
 ## ⚡ 快速开始
@@ -187,6 +192,9 @@ uv run python -m ai_pipeline.from_scratch.pretrain_eos_ds --max-mb 30 --vocab-si
 # [阶段 3 · 后训练全流程] 在自研底座上跑通 LoRA SFT -> DPO+NLL -> GRPO -> 四版本评测 -> 无损合并
 uv run python -u -m ai_pipeline.posttrain.stage3_ds_posttrain
 
+# [阶段 4 · 推理加速与系统压测] MLA 压缩 KV Cache + MTP 投机解码 + 本地 RAG/Agent 基准验证
+uv run python -u -m ai_pipeline.serving.benchmark_stage4
+
 # 运行全部自动化与架构单元测试
 uv run pytest -v
 ```
@@ -206,7 +214,8 @@ eos/
 │   ├── assets/                               # 控制台运行截图与展示配图
 │   ├── theory/                               # 理论原理讲义（01 核心算法、02 DeepSeek-V3、03 GQA vs DS-V3、04 SFT/DPO/GRPO）
 │   ├── experiments/                          # 各阶段详细实验步骤、实测数据与实验计划
-│   └── insights/                             # 各阶段“理论结合实践”深度学习感悟与复盘
+│   ├── insights/                             # 各阶段“理论结合实践”深度学习感悟与复盘
+│   └── 问题复现/                              # 典型故障与数据/训练踩坑复现库（一个问题一个文件夹）
 ├── src/ai_pipeline/
 │   ├── from_scratch/                         # 🌌 Eos 从 0 预训练核心实现（纯 PyTorch 白盒）
 │   │   ├── tokenizer_train.py                # 自定义 Byte-Level BPE 分词器训练
@@ -220,6 +229,10 @@ eos/
 │   │   ├── lora_ds.py                        # MLA + Shared-Expert LoRA 注入与无损合并
 │   │   ├── dataset_sft.py                    # Assistant Loss Mask (-100)、DPO 偏好对与 GRPO 规则题集
 │   │   └── stage3_ds_posttrain.py            # LoRA SFT -> DPO+NLL (RPO) -> DeepSeek-R1 GRPO -> 四版本评测与导出
+│   ├── serving/                              # ⚡ DeepSeek 原生推理引擎与 RAG/Agent（阶段 4）
+│   │   ├── mla_engine.py                     # MLA 压缩 KV Cache 与 MTP Depth=1 无损投机解码
+│   │   ├── rag_agent.py                      # 零依赖 BM25 本地文档 RAG 与安全 Agent 工具路由
+│   │   └── benchmark_stage4.py               # 推理显存/吞吐与 RAG/Agent 端到端基准脚本
 │   ├── labs/                                 # 算法验证与开源模型拆解实验室
 │   ├── models/                               # 基础 LLM 与多模态 VLM 统一封装与显存注册表
 │   ├── monitor/                              # NVML / nvidia-smi 实时 GPU 与系统遥测引擎
@@ -241,8 +254,9 @@ eos/
 
 - **项目总览**：[docs/学习与实战安排.md](./docs/学习与实战安排.md)
 - **理论讲义**：[01_大模型核心算法与流程.md](./docs/theory/01_大模型核心算法与流程.md) · [02_DeepSeek-V3架构原理详解.md](./docs/theory/02_DeepSeek-V3架构原理详解.md) · [03_GQA_Dense与DeepSeek-V3架构深度对比.md](./docs/theory/03_GQA_Dense与DeepSeek-V3架构深度对比.md) · [04_后训练对齐原理_SFT_DPO_GRPO.md](./docs/theory/04_后训练对齐原理_SFT_DPO_GRPO.md)
-- **实验步骤与计划目录**：[docs/experiments/README.md](./docs/experiments/README.md)（含已完成阶段 0–3 实测全记录、阶段 4 详细计划与标准模板）
+- **实验步骤与计划目录**：[docs/experiments/README.md](./docs/experiments/README.md)（含已完成阶段 0–4 实测全记录、实验计划与标准模板）
 - **理论结合实践感悟**：[docs/insights/README.md](./docs/insights/README.md)（沉淀每个阶段从理论公式到真实 GPU 现象的深度复盘）
+- **问题复现分区**：[docs/问题复现/README.md](./docs/问题复现/README.md)（一个问题一个独立文件夹，收录真实踩坑复现脚本、根因证据与修复单测）
 
 ---
 
@@ -254,5 +268,5 @@ eos/
 - [x] **阶段 2b**：**DeepSeek-V3 主干架构升级**（MLA + DeepSeekMoE + Aux-Loss-Free + MTP，验收合入 `main`）
 - [x] **阶段 2c**：`Eos-DeepSeek-29M` 真实中文语料从 0 预训练（`6400` BPE + memmap，2000 步 `Val PPL 6854 → 42.49`）
 - [x] **阶段 3**（`exp/stage3-ds-posttrain`）：`Eos-DeepSeek-29M` 后训练全流程（Assistant Loss Mask + `2.01%` LoRA SFT + DPO+NLL 修复似然位移 + DeepSeek-R1 GRPO + 四版本评测 + 无损合并导出）
-- [ ] **阶段 4**（`exp/stage4-ds-serving-agent`）：DeepSeek 原生推理加速（MLA 压缩缓存 + MTP 投机解码）、基础模型 Web 对话控制台、RAG & Tool Calling 编排、INT4/AWQ/GGUF 吞吐压测
-- [ ] **远期算力升级演进**：随硬件升级逐步推进 `Eos-100M+`、更大规模 Sparse MoE、多模态与长上下文推理对齐
+- [x] **阶段 4**（`exp/stage4-ds-serving-agent`）：DeepSeek 原生推理加速（MLA 压缩缓存省 `89.6%` + MTP 无损投机解码）、基础模型双引擎 Web 对话控制台、BM25 本地 RAG（219 块）与 3 工具安全 Agent
+- [ ] **远期算力升级演进**：随硬件升级逐步推进更大语料预训练、`Eos-100M+`、通用 SFT + MTP 同步微调、多模态与长上下文推理对齐
