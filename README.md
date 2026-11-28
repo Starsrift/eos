@@ -88,7 +88,7 @@ flowchart TB
 
 | 演进纪元 | 目标硬件算力 | 通用模型路线（Eos LLM） | 多模态路线（Eos-VL） | 垂直领域路线（Domain） | 当前状态 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Epoch 1 · 黎明起点** | 单卡 **8GB VRAM**<br>（当前基线：RTX 3070，6GB 红线） | `Eos-23M (GQA Dense)` → **`Eos-DeepSeek-Mini (27M-A12M)`** 从 0 预训练 + SFT | 基于 DS 底座自研 `Eos-VL`（ViT+Projector+MLA）+ `Qwen2-VL-2B` 对照 | `Eos-DeepSeek` LoRA/SFT/DPO/**GRPO** + `1.5B` 4-bit QLoRA 对照 | 🔥 **进行中（阶段 0–2b 已合入 `main`）** |
+| **Epoch 1 · 黎明起点** | 单卡 **8GB VRAM**<br>（当前基线：RTX 3070，6GB 红线） | `Eos-23M (GQA Dense)` → **`Eos-DeepSeek-29M`** 从 0 真实中文语料预训练 | _基础阶段暂不开展（留待后续演进）_ | `Eos-DeepSeek` LoRA/SFT/DPO/**GRPO** + `1.5B` 4-bit QLoRA 对照 | 🔥 **进行中（阶段 0–2c 已实测）** |
 | **Epoch 2 · 算力进阶** | 单卡 **16GB–24GB VRAM**<br>（如 RTX 4090 / 3090 / 5090） | **`Eos-100M ~ 300M`**（Dense / Sparse MoE）百兆~GB 级大语料预训练 | 高分辨率多图 VLM 微调 + 探索自研 `Eos-VL` 视觉投影联合训练 | 7B 级基座领域微调 + 长上下文（4K–8K）+ 推理对齐（GRPO） | 🧭 **规划中** |
 | **Epoch 3 · 集群跃迁** | **多卡 / 48GB+ VRAM**<br>（本地工作站 / 云端算力节点） | **`Eos-1B+`** 通用语言基座 + 长度外推（YaRN）+ 全链路对齐 | 原生多模态统一架构（图文/文档/多轮视觉推理） | 领域大模型集群化微调 + RAG / Agent 工具调用 + 量化高并发服务 | 🔭 **远期愿景** |
 
@@ -226,7 +226,7 @@ eos/
 - [x] **阶段 1**：核心算法零下载白盒验证 + `Qwen2.5-1.5B-Instruct` 全维度拆解实测
 - [x] **阶段 2**：`Eos-23M` 从 0 预训练（自定义 BPE + GQA Dense + AMP + 轻量 SFT）
 - [x] **阶段 2b**：**DeepSeek-V3 主干架构升级**（MLA + DeepSeekMoE + Aux-Loss-Free + MTP，验收合入 `main`）
-- [ ] **阶段 3**（`exp/stage3-qlora-grpo`）：垂直领域后训练闭环（数据工程 + Assistant Loss Mask + 4-bit QLoRA 消融 + DPO/GRPO + 自动评测 + CPU 权重合并）
-- [ ] **阶段 4**（`exp/stage4-vlm-mrope`）：多模态系列实战（`Qwen2-VL-2B` 拆解 + M-RoPE / 分辨率显存实验 + 冻结 ViT 微调 + 图文评测）
-- [ ] **阶段 5**：本地对话/识图 API 集成至 Web 控制台、RAG & Tool Calling 编排、INT4/AWQ/GGUF 吞吐压测
-- [ ] **算力升级演进**：随硬件升级逐步推进 `Eos-100M+`、Sparse MoE、原生多模态 `Eos-VL` 与长上下文推理对齐
+- [x] **阶段 2c**：`Eos-DeepSeek-29M` 真实中文语料从 0 预训练（`6400` BPE + memmap，2000 步 `Val PPL 6854 → 42.49`）
+- [ ] **阶段 3**（`exp/stage3-ds-posttrain`）：基础模型后训练闭环（数据工程 + Assistant Loss Mask + `Eos-DeepSeek` LoRA/SFT/DPO/GRPO + `1.5B` 4-bit QLoRA 对照 + 自动评测 + 权重合并）
+- [ ] **阶段 4**（`exp/stage4-ds-serving-agent`）：DeepSeek 原生推理加速（MLA 压缩缓存 + MTP 投机解码）、基础模型 Web 对话控制台、RAG & Tool Calling 编排、INT4/AWQ/GGUF 吞吐压测
+- [ ] **远期算力升级演进**：随硬件升级逐步推进 `Eos-100M+`、更大规模 Sparse MoE、多模态与长上下文推理对齐
