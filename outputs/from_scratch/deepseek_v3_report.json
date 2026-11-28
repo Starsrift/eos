@@ -1,0 +1,162 @@
+{
+  "architecture": "Eos-DeepSeek-V3-Mini (MLA + DeepSeekMoE + Aux-Loss-Free + MTP)",
+  "config": {
+    "vocab_size": 1024,
+    "dim": 384,
+    "n_layers": 6,
+    "n_heads": 8,
+    "q_lora_rank": 128,
+    "kv_lora_rank": 64,
+    "qk_nope_head_dim": 32,
+    "qk_rope_head_dim": 16,
+    "v_head_dim": 32,
+    "n_dense_layers": 1,
+    "dense_mlp_dim": 1024,
+    "n_shared_experts": 2,
+    "n_routed_experts": 8,
+    "top_k": 2,
+    "moe_expert_dim": 384,
+    "bias_update_speed": 0.002,
+    "use_mtp": true,
+    "mtp_loss_weight": 0.3,
+    "max_seq_len": 256,
+    "rope_theta": 10000.0,
+    "norm_eps": 1e-06,
+    "tie_embeddings": true
+  },
+  "parameter_stats": {
+    "total_params": 27010112,
+    "total_params_m": 27.01,
+    "active_params_per_token": 12002304,
+    "active_params_m": 12.0,
+    "active_ratio_pct": 44.4,
+    "mtp_params_m": 1.74
+  },
+  "kv_cache_comparison": {
+    "mha_bytes_per_tok_layer": 1536,
+    "gqa_bytes_per_tok_layer": 384,
+    "mla_bytes_per_tok_layer": 160,
+    "mla_vs_mha_saving_pct": 89.6,
+    "mla_vs_gqa_saving_pct": 58.3
+  },
+  "pretrain_steps": 180,
+  "pretrain_sec": 34.03,
+  "peak_vram_mb": 777.5,
+  "main_loss_start": 7.0125,
+  "main_loss_end": 0.0092,
+  "mtp_loss_start": 7.0081,
+  "mtp_loss_end": 0.0044,
+  "expert_load": {
+    "distribution_pct": [
+      12.5,
+      12.6,
+      12.7,
+      12.5,
+      12.3,
+      12.9,
+      11.9,
+      12.6
+    ],
+    "max_to_mean_ratio": 1.03
+  },
+  "before_pretrain": "分组查询注意力GQA�使用�H��个词元_��词表剀高频�四比��词表滑07���化��归语言模�\u001d平��酁历向量�并二�识�随机初始�调词元先避免",
+  "after_pretrain": "分组查询注意力GQA避免早期梯度爆炸并促进后期平滑收敛。",
+  "sft": {
+    "loss_start": 1.4661,
+    "loss_end": 0.0007,
+    "sample_reply": "什么是GQA？分组查询注意力GQA让多个查询头共享少量键值头，能大幅压缩推理阶段的KV缓存显存。"
+  },
+  "history": [
+    {
+      "step": 1,
+      "total_loss": 9.115,
+      "main_loss": 7.0125,
+      "mtp_loss": 7.0081,
+      "tok_per_sec": 2142.0,
+      "vram_mb": 440.6,
+      "expert_max_to_mean": 1.2
+    },
+    {
+      "step": 20,
+      "total_loss": 0.3405,
+      "main_loss": 0.2409,
+      "mtp_loss": 0.332,
+      "tok_per_sec": 7387.0,
+      "vram_mb": 441.3,
+      "expert_max_to_mean": 1.08
+    },
+    {
+      "step": 40,
+      "total_loss": 0.1011,
+      "main_loss": 0.0828,
+      "mtp_loss": 0.0609,
+      "tok_per_sec": 7856.0,
+      "vram_mb": 441.3,
+      "expert_max_to_mean": 1.12
+    },
+    {
+      "step": 60,
+      "total_loss": 0.0376,
+      "main_loss": 0.0323,
+      "mtp_loss": 0.0177,
+      "tok_per_sec": 8002.0,
+      "vram_mb": 441.3,
+      "expert_max_to_mean": 1.12
+    },
+    {
+      "step": 80,
+      "total_loss": 0.0133,
+      "main_loss": 0.0119,
+      "mtp_loss": 0.0046,
+      "tok_per_sec": 7961.0,
+      "vram_mb": 441.3,
+      "expert_max_to_mean": 1.06
+    },
+    {
+      "step": 100,
+      "total_loss": 0.0289,
+      "main_loss": 0.0266,
+      "mtp_loss": 0.0075,
+      "tok_per_sec": 7937.0,
+      "vram_mb": 441.3,
+      "expert_max_to_mean": 1.08
+    },
+    {
+      "step": 120,
+      "total_loss": 0.0111,
+      "main_loss": 0.0092,
+      "mtp_loss": 0.0065,
+      "tok_per_sec": 8039.0,
+      "vram_mb": 441.3,
+      "expert_max_to_mean": 1.06
+    },
+    {
+      "step": 140,
+      "total_loss": 0.0179,
+      "main_loss": 0.0153,
+      "mtp_loss": 0.0085,
+      "tok_per_sec": 8129.0,
+      "vram_mb": 441.3,
+      "expert_max_to_mean": 1.03
+    },
+    {
+      "step": 160,
+      "total_loss": 0.0061,
+      "main_loss": 0.0054,
+      "mtp_loss": 0.0024,
+      "tok_per_sec": 8141.0,
+      "vram_mb": 441.3,
+      "expert_max_to_mean": 1.03
+    },
+    {
+      "step": 180,
+      "total_loss": 0.0106,
+      "main_loss": 0.0092,
+      "mtp_loss": 0.0044,
+      "tok_per_sec": 8124.0,
+      "vram_mb": 441.3,
+      "expert_max_to_mean": 1.03
+    }
+  ],
+  "checkpoint": "E:\\私人核心项目\\ai-pipeline\\outputs\\from_scratch\\eos_deepseek_v3_mini.pt"
+}
