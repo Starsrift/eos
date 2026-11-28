@@ -1,0 +1,218 @@
+{
+  "base_checkpoint": "E:\\私人核心项目\\ai-pipeline\\outputs\\from_scratch\\eos_ds_best.pt",
+  "peak_vram_mb": 1285.0,
+  "loss_mask_check": {
+    "checked_samples": 5,
+    "masked_prompt_tokens": 57,
+    "active_assistant_tokens": 204,
+    "loss_mask_verified": true
+  },
+  "lora_info": {
+    "r": 16,
+    "alpha": 32.0,
+    "injected_layers": 54,
+    "total_params": 29670464,
+    "trainable_params": 595968,
+    "trainable_ratio_pct": 2.01,
+    "sample_targets": [
+      "layers.0.attn.w_dq",
+      "layers.0.attn.w_uq",
+      "layers.0.attn.w_dkv",
+      "layers.0.attn.w_uk",
+      "layers.0.attn.w_uv",
+      "layers.0.attn.w_o",
+      "layers.0.ffn.gate_proj",
+      "layers.0.ffn.up_proj"
+    ]
+  },
+  "sft": {
+    "steps": 240,
+    "sec": 47.43,
+    "train_loss_start": 4.934,
+    "train_loss_end": 2.0808,
+    "val_loss": 3.294,
+    "adapter_path": "E:\\私人核心项目\\ai-pipeline\\models\\adapters\\eos_ds_sft_lora.pt"
+  },
+  "dpo": {
+    "steps": 20,
+    "sec": 8.22,
+    "start": {
+      "loss": 0.7791,
+      "dpo_term": 0.7517,
+      "nll_anchor": 0.1097,
+      "chosen_reward": -0.0906,
+      "rejected_reward": 0.0157,
+      "margin": -0.1063,
+      "accuracy": 0.2
+    },
+    "end": {
+      "loss": 0.0415,
+      "dpo_term": 0.0132,
+      "nll_anchor": 0.1128,
+      "chosen_reward": -0.1612,
+      "rejected_reward": -5.0084,
+      "margin": 4.8472,
+      "accuracy": 1.0
+    },
+    "adapter_path": "E:\\私人核心项目\\ai-pipeline\\models\\adapters\\eos_ds_dpo_lora.pt"
+  },
+  "grpo": {
+    "steps": 20,
+    "sec": 120.41,
+    "group_size": 4,
+    "mean_reward_first_4": 0.812,
+    "mean_reward_last_4": 0.784,
+    "adapter_path": "E:\\私人核心项目\\ai-pipeline\\models\\adapters\\eos_ds_grpo_lora.pt"
+  },
+  "merge_export": {
+    "merged_layers": 54,
+    "max_logit_error": 7.62939453125e-06,
+    "export_path": "E:\\私人核心项目\\ai-pipeline\\models\\exports\\eos_ds_29m_merged.pt"
+  },
+  "four_way_eval": [
+    {
+      "stage": "1_Base_Pretrained",
+      "domain_qa_avg_score": 0.056,
+      "dpo_preference_win_rate": 0.0,
+      "dpo_avg_logprob_margin": -106.2,
+      "grpo_avg_reward": 0.1,
+      "sample_qa": [
+        {
+          "q": "什么是MLA注意力？",
+          "a": "例中，RI指数是指一个物体在0.2之间，而B点是物体的加速度。这个定律表明，一个物体在物体上发生的力，即物体所受的力作用。",
+          "score": 0.0
+        },
+        {
+          "q": "DeepSeekMoE有哪些特点？",
+          "a": "中，它具有高品质、高品质、高品质、高品质、高品质、高品质的品牌，能够满足不同品牌的需求。此外，它还具有高品质、高品质、高品质、高品质、高品质的品牌，能够满足不同",
+          "score": 0.0
+        },
+        {
+          "q": "什么是GRPO算法？",
+          "a": "例：在计算机视觉中，RGPT是一种基于神经网络的训练模型，它通过对大量数据进行训练，从而提高模型的准确性和准确性。它可以通过对数据进行训练和训练，以提高模型的准确性和效率。",
+          "score": 0.0
+        }
+      ],
+      "sample_grpo": [
+        {
+          "prompt": "什么是MLA注意力？请按[结论]开头简洁回答。",
+          "reply": "单：在Windows 中，我们要保持专注，不要放弃，不要放弃。",
+          "reward": 0.1
+        },
+        {
+          "prompt": "什么是GRPO算法？请按[结论]开头简洁回答。",
+          "reply": "机是一种基于神经网络的计算机，它通过对大量数据进行训练，并通过对数据进行训练和预测。它通常用于训练数据，如数据分析、数据分析、数据分析等。在数据分析中，我们使用",
+          "reward": 0.1
+        }
+      ]
+    },
+    {
+      "stage": "2_After_LoRA_SFT",
+      "domain_qa_avg_score": 1.0,
+      "dpo_preference_win_rate": 1.0,
+      "dpo_avg_logprob_margin": 118.77,
+      "grpo_avg_reward": 0.8,
+      "sample_qa": [
+        {
+          "q": "什么是MLA注意力？",
+          "a": "MLA即多头潜在注意力，通过低秩压缩将KV缓存压缩为潜向量和共享位置键，可节省约九成显存。",
+          "score": 1.0
+        },
+        {
+          "q": "DeepSeekMoE有哪些特点？",
+          "a": "DeepSeekMoE结合了常驻共享专家和细粒度路由专家，每个词元仅激活少量专家，并用无辅助损失偏置实现负载均衡。",
+          "score": 1.0
+        },
+        {
+          "q": "什么是GRPO算法？",
+          "a": "GRPO即组相对策略优化，对同一问题采样一组回答并计算组内相对奖励优势，无需训练昂贵的价值网络。",
+          "score": 1.0
+        }
+      ],
+      "sample_grpo": [
+        {
+          "prompt": "什么是MLA注意力？请按[结论]开头简洁回答。",
+          "reply": "[结论]MLA通过低秩压缩潜在向量大幅降低KV缓存显存。",
+          "reward": 1.0
+        },
+        {
+          "prompt": "什么是GRPO算法？请按[结论]开头简洁回答。",
+          "reply": "[结论]GRPO通过组内相对奖励优化策略，无需训练价值网络。",
+          "reward": 1.0
+        }
+      ]
+    },
+    {
+      "stage": "3_After_DPO",
+      "domain_qa_avg_score": 1.0,
+      "dpo_preference_win_rate": 1.0,
+      "dpo_avg_logprob_margin": 169.95,
+      "grpo_avg_reward": 0.8,
+      "sample_qa": [
+        {
+          "q": "什么是MLA注意力？",
+          "a": "MLA即多头潜在注意力，通过低秩压缩将KV缓存压缩为潜向量和共享位置键，可节省约九成显存。",
+          "score": 1.0
+        },
+        {
+          "q": "DeepSeekMoE有哪些特点？",
+          "a": "DeepSeekMoE结合了常驻共享专家和细粒度路由专家，每个词元仅激活少量专家，并用无辅助损失偏置实现负载均衡。",
+          "score": 1.0
+        },
+        {
+          "q": "什么是GRPO算法？",
+          "a": "GRPO即组相对策略优化，对同一问题采样一组回答并计算组内相对奖励优势，无需训练昂贵的价值网络。",
+          "score": 1.0
+        }
+      ],
+      "sample_grpo": [
+        {
+          "prompt": "什么是MLA注意力？请按[结论]开头简洁回答。",
+          "reply": "[结论]MLA通过低秩压缩潜在向量大幅降低KV缓存显存。",
+          "reward": 1.0
+        },
+        {
+          "prompt": "什么是GRPO算法？请按[结论]开头简洁回答。",
+          "reply": "[结论]GRPO通过组内相对奖励优化策略，无需训练价值网络。",
+          "reward": 1.0
+        }
+      ]
+    },
+    {
+      "stage": "4_After_GRPO",
+      "domain_qa_avg_score": 1.0,
+      "dpo_preference_win_rate": 1.0,
+      "dpo_avg_logprob_margin": 163.22,
+      "grpo_avg_reward": 0.9,
+      "sample_qa": [
+        {
+          "q": "什么是MLA注意力？",
+          "a": "MLA即多头潜在注意力，通过低秩压缩将KV缓存压缩为潜向量和共享位置键，可节省约九成显存。",
+          "score": 1.0
+        },
+        {
+          "q": "DeepSeekMoE有哪些特点？",
+          "a": "DeepSeekMoE结合了常驻共享专家和细粒度路由专家，每个词元仅激活少量专家，并用无辅助损失偏置实现负载均衡。",
+          "score": 1.0
+        },
+        {
+          "q": "什么是GRPO算法？",
+          "a": "GRPO即组相对策略优化，对同一问题采样一组回答并计算组内相对奖励优势，无需训练昂贵的价值网络。",
+          "score": 1.0
+        }
+      ],
+      "sample_grpo": [
+        {
+          "prompt": "什么是MLA注意力？请按[结论]开头简洁回答。",
+          "reply": "[结论]MLA通过低秩压缩潜在向量大幅降低KV缓存显存。",
+          "reward": 1.0
+        },
+        {
+          "prompt": "什么是GRPO算法？请按[结论]开头简洁回答。",
+          "reply": "[结论]GRPO通过组内相对奖励优化策略，无需训练价值网络。",
+          "reward": 1.0
+        }
+      ]
+    }
+  ]
+}
