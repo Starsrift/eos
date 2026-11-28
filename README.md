@@ -52,7 +52,7 @@ flowchart TB
 - **完整生命周期**：打通 `Tokenizer 训练 → Pre-training 预训练 → Full SFT 指令微调 → 偏好对齐（DPO / RL）` 全流程。
 - **随算力平滑扩容**：代码内置可伸缩配置预设，单卡 8GB 可秒级跑通 `Eos-23M`，未来升级至 24GB 单卡或多卡节点时，无需推倒重写即可无缝扩容参数量、上下文窗口与语料规模。
 
-### 2. 👁️ 多模态系列能力（Multimodal VLM）
+### 2. 🖼️ 多模态系列能力（Multimodal VLM）
 - **三段式图文联合架构**：`Vision Encoder (ViT)` 视觉特征提取 → `Projector / Merger` 跨模态对齐 → `LLM Decoder` 联合自回归生成。
 - **单卡友好的视觉预算控制**：通过精确约束图像 `min_pixels / max_pixels`（如 `256×28×28` 至 `512×28×28`）与冻结 ViT 策略，在 6GB 显存红线内跑通 `Qwen2-VL-2B-Instruct` 识图与微调，并为后续自研 **Eos-VL** 多模态系列奠定架构与数据闭环。
 - **覆盖场景**：界面截图解析、文档 OCR、表格结构化抽取、技术图表与监控曲线理解。
