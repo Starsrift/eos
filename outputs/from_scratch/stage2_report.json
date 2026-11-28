@@ -1,0 +1,86 @@
+{
+  "preset": "mini20m",
+  "params": 23077376,
+  "params_m": 23.08,
+  "vocab_size": 1024,
+  "pretrain_steps": 160,
+  "pretrain_sec": 6.77,
+  "peak_vram_mb": 702.5,
+  "loss_start": 7.0419,
+  "loss_end": 0.0088,
+  "before_pretrain": "分组查询注意力GQA��入�为��通过��无�一�查点\u001c结\r\n�入s�结幅�为�B陴复通\u001e使用�分之���预�传�来码�段c��调�入B结束后",
+  "after_pretrain": "分组查询注意力GQA，在保持模型表达能力的同时大幅压缩推理阶段的KV缓存显存。",
+  "sft": {
+    "loss_start": 1.3623,
+    "loss_end": 0.0005,
+    "sample_prompt": "什么是GQA？",
+    "sample_reply": "什么是GQA？分组查询注意力GQA让多个查询头共享少量键值头，能大幅压缩推理阶段的KV缓存显存。"
+  },
+  "history": [
+    {
+      "step": 1,
+      "loss": 7.0419,
+      "lr": 9.4e-05,
+      "tok_per_sec": 3700.0,
+      "vram_mb": 382.0
+    },
+    {
+      "step": 20,
+      "loss": 3.6479,
+      "lr": 0.001499,
+      "tok_per_sec": 25748.0,
+      "vram_mb": 384.3
+    },
+    {
+      "step": 40,
+      "loss": 0.5343,
+      "lr": 0.001417,
+      "tok_per_sec": 30777.0,
+      "vram_mb": 384.3
+    },
+    {
+      "step": 60,
+      "loss": 0.0753,
+      "lr": 0.001224,
+      "tok_per_sec": 33057.0,
+      "vram_mb": 384.3
+    },
+    {
+      "step": 80,
+      "loss": 0.041,
+      "lr": 0.000957,
+      "tok_per_sec": 34220.0,
+      "vram_mb": 384.3
+    },
+    {
+      "step": 100,
+      "loss": 0.0204,
+      "lr": 0.000665,
+      "tok_per_sec": 34923.0,
+      "vram_mb": 384.3
+    },
+    {
+      "step": 120,
+      "loss": 0.0088,
+      "lr": 0.000403,
+      "tok_per_sec": 35511.0,
+      "vram_mb": 384.3
+    },
+    {
+      "step": 140,
+      "loss": 0.007,
+      "lr": 0.00022,
+      "tok_per_sec": 35930.0,
+      "vram_mb": 384.3
+    },
+    {
+      "step": 160,
+      "loss": 0.0088,
+      "lr": 0.00015,
+      "tok_per_sec": 36335.0,
+      "vram_mb": 384.3
+    }
+  ],
+  "checkpoint": "E:\\私人核心项目\\ai-pipeline\\outputs\\from_scratch\\mini_llm_mini20m.pt",
+  "tokenizer": "E:\\私人核心项目\\ai-pipeline\\outputs\\from_scratch\\tokenizer.json"
+}

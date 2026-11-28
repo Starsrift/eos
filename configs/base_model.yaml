@@ -1,0 +1,43 @@
+# 基础语言模型 (Base LLM) 配置 — 严格控制在 6GB 预算内（磁盘权重 + 显存峰值均 <= 6GB）
+# 如需更大基础模型，可切换为 Qwen/Qwen2.5-3B-Instruct（磁盘 ~6.1GB，4-bit 推理 ~2.6GB，QLoRA ~5.4GB）
+model:
+  id: "base-llm-qwen2.5-1.5b"
+  name: "Qwen2.5-1.5B-Instruct"
+  repo_id: "Qwen/Qwen2.5-1.5B-Instruct"
+  modality: "text"
+  role: "base"
+  local_dir: "models/base/Qwen2.5-1.5B-Instruct"
+  estimated_disk_gb: 3.1
+  estimated_vram_inference_mb: 1600
+  estimated_vram_qlora_mb: 3600
+
+quantization:
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_use_double_quant: true
+  bnb_4bit_compute_dtype: "float16"
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+
+training:
+  dataset_path: "data/sample_sft.jsonl"
+  output_dir: "models/adapters/base-llm-sft"
+  max_seq_length: 1024
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 2.0e-4
+  num_train_epochs: 3
+  gradient_checkpointing: true
+  fp16: true
+  logging_steps: 5

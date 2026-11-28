@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+dist/
+build/
+
+# Large model weights & datasets
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.gguf
+*.bin
+models/base/*
+!models/base/.gitkeep
+models/multimodal/*
+!models/multimodal/.gitkeep
+models/adapters/*
+!models/adapters/.gitkeep
+models/exports/*
+!models/exports/.gitkeep
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+outputs/logs/*
+!outputs/logs/.gitkeep
+outputs/eval/*
+!outputs/eval/.gitkeep
+outputs/from_scratch/*.pt
+
+# IDE, Obsidian & OS
+.vscode/
+.idea/
+.obsidian/workspace*.json
+.DS_Store
+Thumbs.db
+.env

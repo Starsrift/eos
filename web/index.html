@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Pipeline · 实时 GPU 监控与全流程控制台</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">AI</div>
+        <div>
+          <h1>AI Pipeline Console</h1>
+          <p class="subtitle">实时 GPU 遥测 · 基础模型 + 多模态模型全流程平台</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span id="gpu-badge" class="pill pill-neutral">正在检测 GPU...</span>
+        <span id="ws-status" class="pill pill-connecting">
+          <span class="dot"></span>
+          <span id="ws-status-text">连接中</span>
+        </span>
+        <span id="last-update" class="mono muted">--:--:--</span>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <!-- KPI Row -->
+      <section class="kpi-grid" aria-label="GPU 核心指标">
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">GPU 算力利用率</span>
+            <span id="gpu-pstate" class="tag">--</span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="gpu-util" class="kpi-value mono">--</span>
+            <span class="kpi-unit">%</span>
+          </div>
+          <div class="progress-track">
+            <div id="gpu-util-bar" class="progress-fill accent-cyan" style="width: 0%"></div>
+          </div>
+          <div class="kpi-foot">
+            <span>显存控制器: <strong id="mem-ctrl-util" class="mono">--%</strong></span>
+            <span>核心频率: <strong id="clock-gfx" class="mono">-- MHz</strong></span>
+          </div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">显存占用 (VRAM)</span>
+            <span id="vram-status-tag" class="tag tag-ok">正常</span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="vram-pct" class="kpi-value mono">--</span>
+            <span class="kpi-unit">%</span>
+          </div>
+          <div class="progress-track">
+            <div id="vram-bar" class="progress-fill accent-violet" style="width: 0%"></div>
+          </div>
+          <div class="kpi-foot">
+            <span>已用: <strong id="vram-used" class="mono">-- MiB</strong></span>
+            <span>可用: <strong id="vram-free" class="mono">-- MiB</strong></span>
+          </div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">GPU 核心温度</span>
+            <span id="fan-speed-tag" class="tag">风扇 --%</span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="gpu-temp" class="kpi-value mono">--</span>
+            <span class="kpi-unit">°C</span>
+          </div>
+          <div class="progress-track">
+            <div id="temp-bar" class="progress-fill accent-amber" style="width: 0%"></div>
+          </div>
+          <div class="kpi-foot">
+            <span>驱动: <strong id="driver-ver" class="mono">--</strong></span>
+            <span>CUDA: <strong id="cuda-ver" class="mono">--</strong></span>
+          </div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">实时功耗</span>
+            <span id="pcie-tag" class="tag">PCIe --</span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="gpu-power" class="kpi-value mono">--</span>
+            <span class="kpi-unit">W</span>
+          </div>
+          <div class="progress-track">
+            <div id="power-bar" class="progress-fill accent-emerald" style="width: 0%"></div>
+          </div>
+          <div class="kpi-foot">
+            <span>功耗上限: <strong id="power-limit" class="mono">-- W</strong></span>
+            <span>显存频率: <strong id="clock-mem" class="mono">-- MHz</strong></span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Live Telemetry Charts -->
+      <section class="charts-grid" aria-label="实时监控曲线">
+        <article class="card chart-card">
+          <div class="card-header">
+            <h2>算力与显存实时趋势（最近 120 秒）</h2>
+            <div class="legend">
+              <span class="legend-item"><i class="swatch cyan"></i>GPU 利用率 (%)</span>
+              <span class="legend-item"><i class="swatch violet"></i>显存占用 (%)</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="utilChart"></canvas>
+          </div>
+        </article>
+
+        <article class="card chart-card">
+          <div class="card-header">
+            <h2>温度与功耗实时趋势</h2>
+            <div class="legend">
+              <span class="legend-item"><i class="swatch amber"></i>温度 (°C)</span>
+              <span class="legend-item"><i class="swatch emerald"></i>功耗 (W)</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="thermalChart"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <!-- Processes + Model VRAM Readiness -->
+      <section class="two-col-grid">
+        <article class="card">
+          <div class="card-header">
+            <h2>GPU 占用进程与宿主机状态</h2>
+            <span id="proc-count" class="muted mono">0 个进程</span>
+          </div>
+
+          <div class="host-bars">
+            <div class="host-metric">
+              <div class="host-metric-head">
+                <span>CPU</span>
+                <span id="host-cpu" class="mono">--%</span>
+              </div>
+              <div class="progress-track slim">
+                <div id="host-cpu-bar" class="progress-fill accent-cyan" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="host-metric">
+              <div class="host-metric-head">
+                <span>系统内存 (RAM)</span>
+                <span id="host-ram" class="mono">-- / -- GB</span>
+              </div>
+              <div class="progress-track slim">
+                <div id="host-ram-bar" class="progress-fill accent-violet" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="host-metric">
+              <div class="host-metric-head">
+                <span>项目磁盘</span>
+                <span id="host-disk" class="mono">-- / -- GB</span>
+              </div>
+              <div class="progress-track slim">
+                <div id="host-disk-bar" class="progress-fill accent-emerald" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>PID</th>
+                  <th>进程名称</th>
+                  <th>类型</th>
+                  <th class="right">显存占用</th>
+                </tr>
+              </thead>
+              <tbody id="gpu-processes-body">
+                <tr>
+                  <td colspan="4" class="empty-cell">等待实时数据...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>基础模型 & 多模态模型（6GB 预算红线）</h2>
+            <span class="muted">动态对照当前剩余显存</span>
+          </div>
+          <div id="models-list" class="models-list">
+            <div class="empty-cell">正在加载模型配置...</div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Interactive Base LLM Chat Playground -->
+      <section class="card chat-section" aria-label="基础模型实时对话测试">
+        <div class="card-header">
+          <div>
+            <h2>基础模型实时对话测试（边对话边观察 GPU 显存与算力跳动）</h2>
+            <p class="muted">支持一键加载/卸载 4-bit NF4 模型，切换 Chat Template 直观对比对话模式与原生续写模式</p>
+          </div>
+          <div class="chat-actions">
+            <span id="chat-model-badge" class="tag">未加载 · Qwen2.5-1.5B-Instruct</span>
+            <button id="btn-load-model" class="btn btn-primary" type="button">加载到 GPU</button>
+            <button id="btn-unload-model" class="btn btn-ghost" type="button" disabled>卸载释放显存</button>
+            <button id="btn-clear-chat" class="btn btn-ghost" type="button">清空记录</button>
+          </div>
+        </div>
+
+        <div class="chat-controls">
+          <label class="control-item">
+            <span>Temperature</span>
+            <input id="ctrl-temp" type="number" min="0" max="2" step="0.1" value="0.7" />
+          </label>
+          <label class="control-item">
+            <span>Top-P</span>
+            <input id="ctrl-topp" type="number" min="0.1" max="1" step="0.05" value="0.9" />
+          </label>
+          <label class="control-item">
+            <span>Max Tokens</span>
+            <input id="ctrl-maxtok" type="number" min="16" max="1024" step="32" value="256" />
+          </label>
+          <label class="control-toggle">
+            <input id="ctrl-template" type="checkbox" checked />
+            <span>启用 Chat Template（关闭可观察原始续写模式）</span>
+          </label>
+        </div>
+
+        <div class="preset-row">
+          <span class="muted">快捷测试：</span>
+          <button class="preset-btn" type="button" data-prompt="用通俗易懂的话解释什么是 Transformer 中的注意力机制（Attention），不超过 120 字。">解释 Attention</button>
+          <button class="preset-btn" type="button" data-prompt="为什么 4-bit QLoRA 能让 8GB 显存的 RTX 3070 微调大模型？分 3 点回答。">为什么 QLoRA 省显存</button>
+          <button class="preset-btn" type="button" data-prompt="大语言模型中的注意力机制（Attention）的核心作用是">对比原生续写（建议取消勾选模板）</button>
+        </div>
+
+        <div id="chat-messages" class="chat-messages">
+          <div class="chat-empty">点击右上角「加载到 GPU」或在下方直接发送问题（首次提问将自动按 4-bit NF4 加载 ~1.1GB 显存）。</div>
+        </div>
+
+        <form id="chat-form" class="chat-input-row">
+          <input id="chat-input" type="text" placeholder="输入想问 Qwen2.5-1.5B-Instruct 的问题，按 Enter 发送..." autocomplete="off" />
+          <button id="btn-send-chat" class="btn btn-primary" type="submit">发送推理</button>
+        </form>
+      </section>
+
+      <!-- AI Pipeline 5-Stage Lifecycle -->
+      <section class="card">
+        <div class="card-header">
+          <h2>AI 全流程工程架构（数据 → 模型底座 → QLoRA 微调 → 评测 → 导出）</h2>
+          <div id="deps-badges" class="deps-badges"></div>
+        </div>
+        <div id="pipeline-stages" class="stages-grid">
+          <div class="empty-cell">正在加载流程状态...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

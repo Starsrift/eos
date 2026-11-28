@@ -1,0 +1,27 @@
+project:
+  name: "ai-pipeline"
+  description: "本地 AI 全流程研发与实时 GPU 监控平台"
+  hardware_profile: "NVIDIA GeForce RTX 3070 (8GB VRAM)"
+
+server:
+  host: "127.0.0.1"
+  port: 8080
+  gpu_poll_interval_sec: 1.0
+  history_max_points: 120
+
+paths:
+  data_raw: "data/raw"
+  data_processed: "data/processed"
+  models_base: "models/base"
+  models_multimodal: "models/multimodal"
+  models_adapters: "models/adapters"
+  models_exports: "models/exports"
+  outputs_logs: "outputs/logs"
+  outputs_eval: "outputs/eval"
+
+vram_budget:
+  total_mb: 8192
+  max_model_vram_mb: 6144
+  recommended_max_training_mb: 6144
+  warning_threshold_pct: 75
+  critical_threshold_pct: 90
