@@ -457,6 +457,26 @@ th {
   flex-wrap: wrap;
 }
 
+.engine-select {
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chat-tool-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  font-size: 11px;
+  color: #a7f3d0;
+}
+
 .btn {
   border: 1px solid var(--border);
   border-radius: 9px;

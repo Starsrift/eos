@@ -245,7 +245,7 @@
     if (btnSend) btnSend.disabled = busy;
   }
 
-  function appendChatMessage(role, text, metaText = "") {
+  function appendChatMessage(role, text, metaText = "", toolLines = []) {
     const box = $("chat-messages");
     if (!box) return;
     const empty = box.querySelector(".chat-empty");
@@ -254,6 +254,12 @@
     const div = document.createElement("div");
     div.className = `chat-msg ${role}`;
     div.textContent = text;
+    if (toolLines && toolLines.length > 0) {
+      const tb = document.createElement("div");
+      tb.className = "chat-tool-box mono";
+      tb.textContent = toolLines.join("\n");
+      div.appendChild(tb);
+    }
     if (metaText) {
       const meta = document.createElement("div");
       meta.className = "chat-msg-meta mono";
@@ -268,20 +274,27 @@
     const btnLoad = $("btn-load-model");
     const btnUnload = $("btn-unload-model");
     const btnClear = $("btn-clear-chat");
+    const engineSelect = $("ctrl-engine");
     const form = $("chat-form");
     const input = $("chat-input");
+
+    const selectedEngine = () => engineSelect?.value || "eos_deepseek";
 
     if (btnLoad) {
       btnLoad.addEventListener("click", async () => {
         chatBusy = true;
-        renderChatStatus({ loaded: false, busy: true, model_name: "Qwen2.5-1.5B-Instruct" });
+        renderChatStatus({ loaded: false, busy: true, model_name: selectedEngine() });
         try {
-          const res = await fetch("/api/chat/load", { method: "POST" });
+          const res = await fetch("/api/chat/load", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ engine: selectedEngine() }),
+          });
           const data = await res.json();
           if (!res.ok) throw new Error(data.detail || "加载失败");
           appendChatMessage(
             "assistant",
-            `模型 ${data.model_name} (${data.quantization}) 已加载至 RTX 3070，可观察上方显存曲线跃升。`,
+            `模型 ${data.model_name} (${data.quantization}) 已加载至 RTX 3070，可观察上方显存曲线变化。`,
             `加载耗时 ${data.load_sec ?? 0}s · 模型显存 ${data.vram_allocated_mb} MiB`
           );
         } catch (err) {
@@ -313,7 +326,7 @@
       btnClear.addEventListener("click", () => {
         const box = $("chat-messages");
         if (box) {
-          box.innerHTML = `<div class="chat-empty">对话已清空，输入新问题开始实时推理测试。</div>`;
+          box.innerHTML = `<div class="chat-empty">对话已清空，输入新问题开始双引擎与 RAG/Agent 测试。</div>`;
         }
       });
     }
@@ -336,15 +349,18 @@
         input.value = "";
         appendChatMessage("user", prompt);
         chatBusy = true;
-        renderChatStatus({ loaded: true, busy: true, model_name: "Qwen2.5-1.5B-Instruct" });
+        renderChatStatus({ loaded: true, busy: true, model_name: selectedEngine() });
 
         try {
           const payload = {
             prompt,
-            temperature: parseFloat($("ctrl-temp")?.value || "0.7"),
+            engine: selectedEngine(),
+            temperature: parseFloat($("ctrl-temp")?.value || "0.2"),
             top_p: parseFloat($("ctrl-topp")?.value || "0.9"),
-            max_new_tokens: parseInt($("ctrl-maxtok")?.value || "256", 10),
+            max_new_tokens: parseInt($("ctrl-maxtok")?.value || "160", 10),
             use_chat_template: Boolean($("ctrl-template")?.checked),
+            enable_rag: Boolean($("ctrl-rag")?.checked),
+            enable_tools: Boolean($("ctrl-tools")?.checked),
           };
           const res = await fetch("/api/chat/generate", {
             method: "POST",
@@ -354,11 +370,19 @@
           const data = await res.json();
           if (!res.ok) throw new Error(data.detail || "推理失败");
 
-          const modeLabel = data.mode === "chat_template" ? "Chat Template" : "原生续写模式";
+          const toolLines = (data.tool_traces || []).map((t) => {
+            const val = typeof t.result === "object" ? JSON.stringify(t.result) : String(t.result);
+            return `[Tool: ${t.tool}] ${val}`;
+          });
+          const cacheNote =
+            typeof data.mla_cache_bytes === "number"
+              ? ` · MLA Cache ${data.mla_cache_bytes}B (省 ${data.cache_saving_pct}%)`
+              : "";
           appendChatMessage(
             "assistant",
             data.reply || "(空输出)",
-            `${modeLabel} · 输入 ${data.prompt_tokens} tok / 生成 ${data.generated_tokens} tok · ${data.elapsed_sec}s · ${data.tokens_per_sec} tok/s · VRAM ${data.vram_allocated_mb} MiB`
+            `${data.model_name} · ${data.prompt_tokens}→${data.generated_tokens} tok · ${data.elapsed_sec}s · ${data.tokens_per_sec} tok/s · VRAM ${data.vram_allocated_mb} MiB${cacheNote}`,
+            toolLines
           );
         } catch (err) {
           appendChatMessage("assistant", `推理异常: ${err.message}`);

@@ -1,0 +1,86 @@
+{
+  "checkpoint": "E:\\私人核心项目\\ai-pipeline\\models\\exports\\eos_ds_29m_merged.pt",
+  "weights_mb": {
+    "fp32": 110.91,
+    "fp16": 55.46
+  },
+  "mla_cache_equivalence_max_err": 0.015625,
+  "exact_token_match": {
+    "mla_vs_uncached": true,
+    "mtp_vs_mla": true
+  },
+  "decoding_benchmark": {
+    "prompt": "什么是MLA注意力？",
+    "generated_text": "MLA即多头潜在注意力，通过低秩压缩将KV缓存压缩为潜向量和共享位置键，可节省约九成显存。",
+    "uncached": {
+      "sec": 1.4475,
+      "tok_per_sec": 28.33,
+      "new_tokens": 41
+    },
+    "mla_compressed_cache": {
+      "sec": 1.6208,
+      "tok_per_sec": 25.3,
+      "speedup_vs_uncached": 0.89,
+      "forward_calls": 41,
+      "mla_cache_bytes": 47040,
+      "mha_equiv_bytes": 451584,
+      "cache_saving_pct": 89.6
+    },
+    "mtp_speculative": {
+      "sec": 1.7948,
+      "tok_per_sec": 22.84,
+      "forward_calls": 37,
+      "draft_proposed": 36,
+      "draft_accepted": 4,
+      "acceptance_rate_pct": 11.1,
+      "tokens_per_forward": 1.11
+    }
+  },
+  "rag_agent_check": {
+    "indexed_chunks": 219,
+    "triggered_tools": [
+      "get_gpu_status",
+      "calculate",
+      "search_knowledge_base"
+    ],
+    "tool_traces": [
+      {
+        "tool": "get_gpu_status",
+        "arguments": {},
+        "result": {
+          "gpu": "NVIDIA GeForce RTX 3070",
+          "util_pct": 90.0,
+          "vram_used_mb": 2861.5,
+          "vram_free_mb": 5330.5,
+          "vram_total_mb": 8192.0,
+          "temp_c": 47.0,
+          "power_w": 99.1
+        }
+      },
+      {
+        "tool": "calculate",
+        "arguments": {
+          "expr": "8192 - 1285"
+        },
+        "result": 6907.0
+      },
+      {
+        "tool": "search_knowledge_base",
+        "arguments": {
+          "query": "当前GPU显存还剩多少？MLA注意力省多少显存？顺便算一下 8192 - 1285",
+          "top_k": 2
+        },
+        "result": [
+          {
+            "source": "docs/experiments/02_从0预训练Mini-LLM实验记录.md",
+            "score": 28.37
+          },
+          {
+            "source": "docs/theory/01_大模型核心算法与流程.md",
+            "score": 26.79
+          }
+        ]
+      }
+    ]
+  }
+}

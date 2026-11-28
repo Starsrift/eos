@@ -199,15 +199,19 @@
         </article>
       </section>
 
-      <!-- Interactive Base LLM Chat Playground -->
-      <section class="card chat-section" aria-label="基础模型实时对话测试">
+      <!-- Interactive Dual-Engine LLM Chat Playground (Eos-DeepSeek-29M + Qwen2.5-1.5B + RAG/Agent) -->
+      <section class="card chat-section" aria-label="双引擎实时对话与 RAG/Agent 测试">
         <div class="card-header">
           <div>
-            <h2>基础模型实时对话测试（边对话边观察 GPU 显存与算力跳动）</h2>
-            <p class="muted">支持一键加载/卸载 4-bit NF4 模型，切换 Chat Template 直观对比对话模式与原生续写模式</p>
+            <h2>全模型实时对话与 RAG / Agent 控制台（自研 Eos-DeepSeek-29M · MLA Cache + 开源基座）</h2>
+            <p class="muted">支持在自研 Eos-DeepSeek-29M（MLA 压缩缓存）与 Qwen2.5-1.5B（4-bit NF4）间一键热切换，并启用本地文档 RAG 与实时 GPU 工具调用</p>
           </div>
           <div class="chat-actions">
-            <span id="chat-model-badge" class="tag">未加载 · Qwen2.5-1.5B-Instruct</span>
+            <select id="ctrl-engine" class="engine-select" aria-label="选择推理引擎">
+              <option value="eos_deepseek" selected>自研 Eos-DeepSeek-29M (MLA Cache · ~60MB)</option>
+              <option value="qwen_base">开源 Qwen2.5-1.5B (4-bit NF4 · ~1.1GB)</option>
+            </select>
+            <span id="chat-model-badge" class="tag">未加载 · Eos-DeepSeek-29M</span>
             <button id="btn-load-model" class="btn btn-primary" type="button">加载到 GPU</button>
             <button id="btn-unload-model" class="btn btn-ghost" type="button" disabled>卸载释放显存</button>
             <button id="btn-clear-chat" class="btn btn-ghost" type="button">清空记录</button>
@@ -217,7 +221,7 @@
         <div class="chat-controls">
           <label class="control-item">
             <span>Temperature</span>
-            <input id="ctrl-temp" type="number" min="0" max="2" step="0.1" value="0.7" />
+            <input id="ctrl-temp" type="number" min="0" max="2" step="0.1" value="0.2" />
           </label>
           <label class="control-item">
             <span>Top-P</span>
@@ -225,27 +229,36 @@
           </label>
           <label class="control-item">
             <span>Max Tokens</span>
-            <input id="ctrl-maxtok" type="number" min="16" max="1024" step="32" value="256" />
+            <input id="ctrl-maxtok" type="number" min="16" max="1024" step="32" value="160" />
           </label>
           <label class="control-toggle">
             <input id="ctrl-template" type="checkbox" checked />
-            <span>启用 Chat Template（关闭可观察原始续写模式）</span>
+            <span>Chat Template</span>
+          </label>
+          <label class="control-toggle">
+            <input id="ctrl-rag" type="checkbox" checked />
+            <span>本地 RAG 知识库</span>
+          </label>
+          <label class="control-toggle">
+            <input id="ctrl-tools" type="checkbox" checked />
+            <span>Agent 工具（实时 GPU / 计算器）</span>
           </label>
         </div>
 
         <div class="preset-row">
           <span class="muted">快捷测试：</span>
-          <button class="preset-btn" type="button" data-prompt="用通俗易懂的话解释什么是 Transformer 中的注意力机制（Attention），不超过 120 字。">解释 Attention</button>
-          <button class="preset-btn" type="button" data-prompt="为什么 4-bit QLoRA 能让 8GB 显存的 RTX 3070 微调大模型？分 3 点回答。">为什么 QLoRA 省显存</button>
-          <button class="preset-btn" type="button" data-prompt="大语言模型中的注意力机制（Attention）的核心作用是">对比原生续写（建议取消勾选模板）</button>
+          <button class="preset-btn" type="button" data-prompt="什么是MLA注意力？">Eos-DS：什么是 MLA？</button>
+          <button class="preset-btn" type="button" data-prompt="什么是GRPO算法？请按[结论]开头简洁回答。">Eos-DS：GRPO [结论] 格式</button>
+          <button class="preset-btn" type="button" data-prompt="当前GPU显存还剩多少？顺便算一下 6144 - 1285">Agent：查实时 GPU + 计算</button>
+          <button class="preset-btn" type="button" data-prompt="什么是Aux-Loss-Free负载均衡？">RAG + Eos-DS：无辅助损失均衡</button>
         </div>
 
         <div id="chat-messages" class="chat-messages">
-          <div class="chat-empty">点击右上角「加载到 GPU」或在下方直接发送问题（首次提问将自动按 4-bit NF4 加载 ~1.1GB 显存）。</div>
+          <div class="chat-empty">默认选中你亲自训练并合并导出的 <strong>Eos-DeepSeek-29M</strong>（仅占 ~60MB 显存），直接输入问题或点击快捷测试体验 MLA 压缩缓存推理与 RAG/Agent！</div>
         </div>
 
         <form id="chat-form" class="chat-input-row">
-          <input id="chat-input" type="text" placeholder="输入想问 Qwen2.5-1.5B-Instruct 的问题，按 Enter 发送..." autocomplete="off" />
+          <input id="chat-input" type="text" placeholder="输入问题测试自研 Eos-DeepSeek-29M 或切换 Qwen2.5-1.5B..." autocomplete="off" />
           <button id="btn-send-chat" class="btn btn-primary" type="submit">发送推理</button>
         </form>
       </section>

@@ -1,4 +1,4 @@
-"""FastAPI server providing real-time GPU WebSocket telemetry, live Base LLM chat, and AI pipeline APIs."""
+"""FastAPI server providing real-time GPU WebSocket telemetry, dual-engine LLM chat (Eos-DeepSeek-29M + Qwen2.5-1.5B), RAG & Agent APIs."""
 
 from __future__ import annotations
 
@@ -18,15 +18,24 @@ from ai_pipeline.models.base_llm import BaseLLM
 from ai_pipeline.models.registry import ModelRegistry
 from ai_pipeline.monitor.gpu_monitor import GpuMonitor
 from ai_pipeline.pipeline.stages import get_pipeline_overview
+from ai_pipeline.serving.mla_engine import EosDeepSeekEngine
+from ai_pipeline.serving.rag_agent import EosAgent, LocalKnowledgeRAG
+
+
+class ModelSelectRequest(BaseModel):
+    engine: str = Field(default="eos_deepseek", pattern="^(eos_deepseek|qwen_base)$")
 
 
 class ChatRequest(BaseModel):
     prompt: str = Field(..., min_length=1, max_length=4000)
+    engine: str = Field(default="eos_deepseek", pattern="^(eos_deepseek|qwen_base)$")
     system_prompt: str = "你是一个简洁、专业、注重底层原理的 AI 工程导师。"
-    max_new_tokens: int = Field(default=256, ge=8, le=1024)
-    temperature: float = Field(default=0.7, ge=0.0, le=2.0)
+    max_new_tokens: int = Field(default=160, ge=8, le=1024)
+    temperature: float = Field(default=0.3, ge=0.0, le=2.0)
     top_p: float = Field(default=0.9, ge=0.05, le=1.0)
     use_chat_template: bool = True
+    enable_rag: bool = False
+    enable_tools: bool = False
 
 
 def create_app(project_root: Path | None = None) -> FastAPI:
@@ -41,7 +50,34 @@ def create_app(project_root: Path | None = None) -> FastAPI:
     )
     registry = ModelRegistry(project_root=root)
     base_llm = BaseLLM(config_path=root / "configs" / "base_model.yaml")
+    eos_engine = EosDeepSeekEngine(project_root=root)
+    rag = LocalKnowledgeRAG(project_root=root)
+    agent = EosAgent(rag=rag, gpu_snapshot_fn=lambda: monitor.snapshot(record_history=False))
     llm_lock = asyncio.Lock()
+
+    def _chat_status_dict() -> dict[str, Any]:
+        active = "eos_deepseek" if eos_engine.is_loaded else ("qwen_base" if base_llm.is_loaded else None)
+        return {
+            "loaded": eos_engine.is_loaded or base_llm.is_loaded,
+            "active_engine": active,
+            "busy": llm_lock.locked(),
+            "model_name": (
+                eos_engine.model_name
+                if eos_engine.is_loaded
+                else (base_llm.model_name if base_llm.is_loaded else eos_engine.model_name)
+            ),
+            "quantization": (
+                "FP16 (MLA Cache)"
+                if eos_engine.is_loaded
+                else (base_llm.quantization_label if base_llm.is_loaded else "FP16 / 4-bit NF4")
+            ),
+            "vram_allocated_mb": base_llm.gpu_allocated_mb(),
+            "engines": {
+                "eos_deepseek": {"available": eos_engine.is_available, "loaded": eos_engine.is_loaded},
+                "qwen_base": {"available": True, "loaded": base_llm.is_loaded},
+            },
+            "rag_chunks": len(rag.chunks),
+        }
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -49,18 +85,23 @@ def create_app(project_root: Path | None = None) -> FastAPI:
         try:
             yield
         finally:
+            if eos_engine.is_loaded:
+                eos_engine.unload()
             if base_llm.is_loaded:
                 base_llm.unload()
             monitor.close()
 
     app = FastAPI(
-        title="AI Pipeline & Real-Time GPU Telemetry Console",
-        version="0.2.0",
+        title="Eos · DeepSeek-V3 Native AI Pipeline & Real-Time GPU Console",
+        version="0.4.0",
         lifespan=lifespan,
     )
     app.state.monitor = monitor
     app.state.registry = registry
     app.state.base_llm = base_llm
+    app.state.eos_engine = eos_engine
+    app.state.rag = rag
+    app.state.agent = agent
     app.state.config = cfg
     app.state.project_root = root
 
@@ -79,6 +120,8 @@ def create_app(project_root: Path | None = None) -> FastAPI:
             "project": cfg.project.name,
             "gpu_backend": monitor.backend,
             "base_llm_loaded": base_llm.is_loaded,
+            "eos_deepseek_loaded": eos_engine.is_loaded,
+            "rag_chunks": len(rag.chunks),
         }
 
     @app.get("/api/gpu")
@@ -105,21 +148,22 @@ def create_app(project_root: Path | None = None) -> FastAPI:
     async def get_pipeline() -> dict[str, Any]:
         return get_pipeline_overview(root, cfg)
 
-    # --- Live Base LLM Interactive Chat APIs ---
+    # --- Live Dual-Engine Chat + RAG + Agent APIs ---
     @app.get("/api/chat/status")
     async def chat_status() -> dict[str, Any]:
-        return {
-            "loaded": base_llm.is_loaded,
-            "busy": llm_lock.locked(),
-            "model_name": base_llm.model_name,
-            "quantization": base_llm.quantization_label,
-            "vram_allocated_mb": base_llm.gpu_allocated_mb(),
-        }
+        return _chat_status_dict()
 
     @app.post("/api/chat/load")
-    async def chat_load() -> dict[str, Any]:
+    async def chat_load(req: ModelSelectRequest | None = None) -> dict[str, Any]:
+        engine = req.engine if req is not None else "eos_deepseek"
         async with llm_lock:
             try:
+                if engine == "eos_deepseek":
+                    if base_llm.is_loaded:
+                        await asyncio.to_thread(base_llm.unload)
+                    return await asyncio.to_thread(eos_engine.load)
+                if eos_engine.is_loaded:
+                    await asyncio.to_thread(eos_engine.unload)
                 return await asyncio.to_thread(base_llm.load)
             except Exception as exc:
                 raise HTTPException(status_code=500, detail=str(exc)) from exc
@@ -127,21 +171,53 @@ def create_app(project_root: Path | None = None) -> FastAPI:
     @app.post("/api/chat/unload")
     async def chat_unload() -> dict[str, Any]:
         async with llm_lock:
-            return await asyncio.to_thread(base_llm.unload)
+            if eos_engine.is_loaded:
+                await asyncio.to_thread(eos_engine.unload)
+            if base_llm.is_loaded:
+                await asyncio.to_thread(base_llm.unload)
+            return {"loaded": False, "vram_allocated_mb": base_llm.gpu_allocated_mb()}
 
     @app.post("/api/chat/generate")
     async def chat_generate(req: ChatRequest) -> dict[str, Any]:
         async with llm_lock:
             try:
-                return await asyncio.to_thread(
-                    base_llm.chat,
-                    req.prompt,
-                    req.system_prompt,
-                    req.max_new_tokens,
-                    req.temperature,
-                    req.top_p,
-                    req.use_chat_template,
-                )
+                tool_info: dict[str, Any] = {"tool_traces": [], "rag_hits": [], "augmented_prompt": req.prompt}
+                if req.enable_rag or req.enable_tools:
+                    tool_info = await asyncio.to_thread(
+                        agent.plan_and_execute,
+                        req.prompt,
+                        req.enable_rag,
+                        req.enable_tools,
+                    )
+
+                if req.engine == "eos_deepseek":
+                    if base_llm.is_loaded:
+                        await asyncio.to_thread(base_llm.unload)
+                    # Keep prompt concise for 29M self-trained model; attach RAG/tool traces cleanly alongside reply
+                    res = await asyncio.to_thread(
+                        eos_engine.chat,
+                        req.prompt,
+                        req.max_new_tokens,
+                        req.temperature,
+                        req.top_p,
+                        req.use_chat_template,
+                    )
+                else:
+                    if eos_engine.is_loaded:
+                        await asyncio.to_thread(eos_engine.unload)
+                    res = await asyncio.to_thread(
+                        base_llm.chat,
+                        tool_info["augmented_prompt"],
+                        req.system_prompt,
+                        req.max_new_tokens,
+                        req.temperature,
+                        req.top_p,
+                        req.use_chat_template,
+                    )
+
+                res["tool_traces"] = tool_info["tool_traces"]
+                res["rag_hits"] = tool_info["rag_hits"]
+                return res
             except Exception as exc:
                 raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -162,13 +238,7 @@ def create_app(project_root: Path | None = None) -> FastAPI:
                     total_vram_mb=total_vram_mb,
                     free_vram_mb=free_vram_mb,
                 )
-                payload["chat_status"] = {
-                    "loaded": base_llm.is_loaded,
-                    "busy": llm_lock.locked(),
-                    "model_name": base_llm.model_name,
-                    "quantization": base_llm.quantization_label,
-                    "vram_allocated_mb": base_llm.gpu_allocated_mb(),
-                }
+                payload["chat_status"] = _chat_status_dict()
                 await websocket.send_json(payload)
                 await asyncio.sleep(interval)
         except WebSocketDisconnect:

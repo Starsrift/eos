@@ -18,7 +18,7 @@
 | **Exp 02b** | 主干架构升级：DeepSeek-V3（MLA + MoE + MTP） | ✅ 已合入 `main` | [02b_DeepSeek-V3架构复现实验记录.md](./02b_DeepSeek-V3架构复现实验记录.md) | [阶段 2b 感悟](../insights/02b_DeepSeek-V3架构复现学习感悟.md) | `from_scratch/deepseek_v3.py`、`train_deepseek.py`、`test_deepseek_v3.py` |
 | **Exp 02c** | 真实中文语料预训练：Eos-DeepSeek-29M | ✅ 已合入 `main` (`Val PPL 42.49`) | [02c_Eos-DeepSeek真实中文语料从0预训练记录.md](./02c_Eos-DeepSeek真实中文语料从0预训练记录.md) | [阶段 2c 感悟](../insights/02c_Eos-DeepSeek真实中文语料预训练感悟.md) | `corpus_builder.py`、`pretrain_eos_ds.py`、`eos_ds_pretrain_report.json` |
 | **Exp 03** | 阶段 3：Eos-DeepSeek 后训练全流程（LoRA/SFT/DPO/GRPO） | ✅ 已完成 (`exp/stage3-ds-posttrain`) | [03_Eos-DeepSeek后训练全流程实验记录.md](./03_Eos-DeepSeek后训练全流程实验记录.md) · [计划](./03_基础模型后训练全流程实验计划.md) | [阶段 3 感悟](../insights/03_Eos-DeepSeek后训练全流程学习感悟.md) | `src/ai_pipeline/posttrain/`、`outputs/eval/stage3_ds_eval.json` |
-| **Exp 04** | 阶段 4：DeepSeek 原生推理优化与系统工程部署 | 📋 下一阶段 | [04_系统工程与部署进阶实验计划.md](./04_系统工程与部署进阶实验计划.md) | _待完成后生成_ | `deepseek_v3.py`、`server.py`、`web/`、`models/exports/` |
+| **Exp 04** | 阶段 4：DeepSeek 原生推理优化与系统工程部署 | ✅ 已完成 (`exp/stage4-ds-serving-agent`) | [04_DeepSeek原生推理优化与全栈系统实验记录.md](./04_DeepSeek原生推理优化与全栈系统实验记录.md) · [计划](./04_系统工程与部署进阶实验计划.md) | _待完成后生成_ | `src/ai_pipeline/serving/`、`server.py`、`stage4_serving_benchmark.json` |
 
 ---
 
