@@ -88,7 +88,7 @@ flowchart TB
 
 | 演进纪元 | 目标硬件算力 | 通用模型路线（Eos LLM） | 多模态路线（Eos-VL） | 垂直领域路线（Domain） | 当前状态 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Epoch 1 · 黎明起点** | 单卡 **8GB VRAM**<br>（当前基线：RTX 3070，6GB 红线） | `Eos-23M (GQA Dense)` → **`Eos-DeepSeek-29M`** 从 0 真实中文语料预训练 | _基础阶段暂不开展（留待后续演进）_ | `Eos-DeepSeek` LoRA/SFT/DPO/**GRPO** + `1.5B` 4-bit QLoRA 对照 | 🔥 **进行中（阶段 0–2c 已实测）** |
+| **Epoch 1 · 黎明起点** | 单卡 **8GB VRAM**<br>（当前基线：RTX 3070，6GB 红线） | `Eos-23M (GQA)` → **`Eos-DeepSeek-29M`**（30MB 真实中文语料预训练 `Val PPL 42.49`） | _基础阶段聚焦纯文本 LLM（留待 Epoch 2 展开）_ | **`Eos-DeepSeek-29M`** LoRA SFT → DPO+NLL → **GRPO** → 无损合并导出 | 🔥 **进行中（阶段 0–3 已完成）** |
 | **Epoch 2 · 算力进阶** | 单卡 **16GB–24GB VRAM**<br>（如 RTX 4090 / 3090 / 5090） | **`Eos-100M ~ 300M`**（Dense / Sparse MoE）百兆~GB 级大语料预训练 | 高分辨率多图 VLM 微调 + 探索自研 `Eos-VL` 视觉投影联合训练 | 7B 级基座领域微调 + 长上下文（4K–8K）+ 推理对齐（GRPO） | 🧭 **规划中** |
 | **Epoch 3 · 集群跃迁** | **多卡 / 48GB+ VRAM**<br>（本地工作站 / 云端算力节点） | **`Eos-1B+`** 通用语言基座 + 长度外推（YaRN）+ 全链路对齐 | 原生多模态统一架构（图文/文档/多轮视觉推理） | 领域大模型集群化微调 + RAG / Agent 工具调用 + 量化高并发服务 | 🔭 **远期愿景** |
 
@@ -125,6 +125,22 @@ flowchart TB
 | **Step 0（纯随机权重）** | `分组查询注意力GQA` | `分组查询注意力GQA入为通过无一查点...`（非法 UTF-8 乱码） |
 | **Pre-train 后** | `分组查询注意力GQA` | `分组查询注意力GQA，在保持模型表达能力的同时大幅压缩推理阶段的KV缓存显存。` |
 | **轻量 SFT 后** | `<\|user\|>什么是GQA？<\|assistant\|>` | `什么是GQA？分组查询注意力GQA让多个查询头共享少量键值头，能大幅压缩推理阶段的KV缓存显存。` |
+
+### 阶段 2c：`Eos-DeepSeek-29M` 真实中文语料 2,000 步从 0 预训练（✅ 已合入 `main`）
+- **语料与词表**：流式拉取 `30 MB` 开源中文语料（`42,286` 篇文档），从 0 训练 `6,400` 自定义 BPE 词表与 `uint16 np.memmap` 分片（`7.20M` 训练 / `0.38M` 独立验证）。
+- **断点续训与泛化**：`Step 0 → 500 → 2000` 累计处理 `12.29M` 真实中文 Token（耗时 `11.3 min`，吞吐 `17.9k–22.9k tok/s`，峰值显存 **`1,718.9 MiB`**，8 专家均衡比 **`1.09×`**），未见验证集 **`Val PPL` 从 `6,854.1` 降至 `42.49`（降幅 161 倍）**。
+
+### 阶段 3：`Eos-DeepSeek-29M` 后训练全流程四版本横评（✅ 已实测，`10/10` 单测）
+
+基于阶段 2c 自研预训练底座 `eos_ds_best.pt`，在单卡 RTX 3070（峰值显存仅 **`1,285.0 MiB`**）跑通 **LoRA SFT → DPO+NLL 锚定（修复似然位移崩塌）→ DeepSeek-R1 GRPO → 无损合并导出**：
+
+| 后训练阶段 | 核心算法与配置 | 领域 QA 得分 | DPO 偏好胜率 | 平均 LogProb Margin | **GRPO 规则奖励** | 耗时 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **1. Base 预训练基座** | `eos_ds_best.pt`（`Val PPL = 42.49`） | `0.056` | `0.0%` | `-106.20` | `0.100` | — |
+| **2. LoRA SFT** | 54 层 MLA+SharedExpert（仅练 **`2.01%`** 参数）+ `-100` Loss Mask | **`1.000`** | **`100.0%`** | `+118.77` | `0.800` | `47.43s` |
+| **3. DPO + NLL 锚定 (RPO)** | `beta=0.1, nll_weight=0.25, lr=6e-5`（规避纯 DPO 似然位移崩塌） | **`1.000`** | **`100.0%`** | **`+169.95`** | `0.800` | `8.22s` |
+| **4. DeepSeek-R1 GRPO** | `G=4` 组采样，**零 Critic**，规则奖励 + `kl_beta=0.08` | **`1.000`** | **`100.0%`** | `+163.22` | **`0.900`** (**9×**) | `120.41s` |
+| **5. 无损合并导出** | 54 层 `LoRALinear` 合并回 `nn.Linear` → `eos_ds_29m_merged.pt` | 最大 Logits 误差 **`7.63e-06`** | — | — | 部署零额外延迟 | `< 1s` |
 
 ---
 
@@ -164,8 +180,12 @@ uv run python -m ai_pipeline.from_scratch.pretrain --preset mini20m --steps 160
 # [阶段 2b · 主干] 从 0 训练 Eos-DeepSeek-Mini（MLA + DeepSeekMoE + Aux-Loss-Free + MTP）
 uv run python -m ai_pipeline.from_scratch.train_deepseek --steps 180
 
-# [拓展] 接入自定义中文大语料训练
-uv run python -m ai_pipeline.from_scratch.train_deepseek --corpus data/raw/your_corpus.txt --seq-len 256 --steps 3000
+# [阶段 2c · 真实中文语料] 30MB 中文语料 + 6400 BPE + memmap 预训练与断点续训
+uv run python -m ai_pipeline.from_scratch.pretrain_eos_ds --max-mb 30 --vocab-size 6400 --steps 500
+uv run python -m ai_pipeline.from_scratch.pretrain_eos_ds --max-mb 30 --vocab-size 6400 --steps 1500 --resume
+
+# [阶段 3 · 后训练全流程] 在自研底座上跑通 LoRA SFT -> DPO+NLL -> GRPO -> 四版本评测 -> 无损合并
+uv run python -u -m ai_pipeline.posttrain.stage3_ds_posttrain
 
 # 运行全部自动化与架构单元测试
 uv run pytest -v
@@ -184,7 +204,7 @@ eos/
 ├── docs/                                     # 知识库与研发日志（原生适配 Obsidian 双链阅读）
 │   ├── 学习与实战安排.md                      # 唯一项目总览（路线图与各阶段文档总入口）
 │   ├── assets/                               # 控制台运行截图与展示配图
-│   ├── theory/                               # 理论原理讲义（01 核心算法、02 DeepSeek-V3 架构原理）
+│   ├── theory/                               # 理论原理讲义（01 核心算法、02 DeepSeek-V3、03 GQA vs DS-V3、04 SFT/DPO/GRPO）
 │   ├── experiments/                          # 各阶段详细实验步骤、实测数据与实验计划
 │   └── insights/                             # 各阶段“理论结合实践”深度学习感悟与复盘
 ├── src/ai_pipeline/
@@ -193,7 +213,13 @@ eos/
 │   │   ├── model.py                          # GQA Dense 基线（Eos-23M）
 │   │   ├── pretrain.py                       # Dense 基线预训练 + 轻量 SFT
 │   │   ├── deepseek_v3.py                    # DeepSeek-V3 主干（MLA + DeepSeekMoE + Aux-Loss-Free + MTP）
-│   │   └── train_deepseek.py                 # Eos-DeepSeek-Mini 预训练、负载均衡追踪与 SFT 评测
+│   │   ├── train_deepseek.py                 # Eos-DeepSeek-Mini 预训练与对比基准
+│   │   ├── corpus_builder.py                 # 真实中文语料流式拉取、去重、BPE-6400 与 uint16 memmap 构建
+│   │   └── pretrain_eos_ds.py                # 生产级断点续训与 Val PPL 监控预训练器
+│   ├── posttrain/                            # 🎯 Eos-DeepSeek 白盒后训练全流程（阶段 3）
+│   │   ├── lora_ds.py                        # MLA + Shared-Expert LoRA 注入与无损合并
+│   │   ├── dataset_sft.py                    # Assistant Loss Mask (-100)、DPO 偏好对与 GRPO 规则题集
+│   │   └── stage3_ds_posttrain.py            # LoRA SFT -> DPO+NLL (RPO) -> DeepSeek-R1 GRPO -> 四版本评测与导出
 │   ├── labs/                                 # 算法验证与开源模型拆解实验室
 │   ├── models/                               # 基础 LLM 与多模态 VLM 统一封装与显存注册表
 │   ├── monitor/                              # NVML / nvidia-smi 实时 GPU 与系统遥测引擎
@@ -214,8 +240,8 @@ eos/
 本项目遵循 **“总览统筹 → 理论打底 → 逐步实操 → 复盘感悟”** 的闭环沉淀方式，全部文档统一维护在 `docs/` 下：
 
 - **项目总览**：[docs/学习与实战安排.md](./docs/学习与实战安排.md)
-- **理论讲义**：[01_大模型核心算法与流程.md](./docs/theory/01_大模型核心算法与流程.md) · [02_DeepSeek-V3架构原理详解.md](./docs/theory/02_DeepSeek-V3架构原理详解.md) · [03_GQA_Dense与DeepSeek-V3架构深度对比.md](./docs/theory/03_GQA_Dense与DeepSeek-V3架构深度对比.md)
-- **实验步骤与计划目录**：[docs/experiments/README.md](./docs/experiments/README.md)（含已完成阶段 0–2b 实测全记录、阶段 3–5 详细计划与标准模板）
+- **理论讲义**：[01_大模型核心算法与流程.md](./docs/theory/01_大模型核心算法与流程.md) · [02_DeepSeek-V3架构原理详解.md](./docs/theory/02_DeepSeek-V3架构原理详解.md) · [03_GQA_Dense与DeepSeek-V3架构深度对比.md](./docs/theory/03_GQA_Dense与DeepSeek-V3架构深度对比.md) · [04_后训练对齐原理_SFT_DPO_GRPO.md](./docs/theory/04_后训练对齐原理_SFT_DPO_GRPO.md)
+- **实验步骤与计划目录**：[docs/experiments/README.md](./docs/experiments/README.md)（含已完成阶段 0–3 实测全记录、阶段 4 详细计划与标准模板）
 - **理论结合实践感悟**：[docs/insights/README.md](./docs/insights/README.md)（沉淀每个阶段从理论公式到真实 GPU 现象的深度复盘）
 
 ---
@@ -227,6 +253,6 @@ eos/
 - [x] **阶段 2**：`Eos-23M` 从 0 预训练（自定义 BPE + GQA Dense + AMP + 轻量 SFT）
 - [x] **阶段 2b**：**DeepSeek-V3 主干架构升级**（MLA + DeepSeekMoE + Aux-Loss-Free + MTP，验收合入 `main`）
 - [x] **阶段 2c**：`Eos-DeepSeek-29M` 真实中文语料从 0 预训练（`6400` BPE + memmap，2000 步 `Val PPL 6854 → 42.49`）
-- [ ] **阶段 3**（`exp/stage3-ds-posttrain`）：基础模型后训练闭环（数据工程 + Assistant Loss Mask + `Eos-DeepSeek` LoRA/SFT/DPO/GRPO + `1.5B` 4-bit QLoRA 对照 + 自动评测 + 权重合并）
+- [x] **阶段 3**（`exp/stage3-ds-posttrain`）：`Eos-DeepSeek-29M` 后训练全流程（Assistant Loss Mask + `2.01%` LoRA SFT + DPO+NLL 修复似然位移 + DeepSeek-R1 GRPO + 四版本评测 + 无损合并导出）
 - [ ] **阶段 4**（`exp/stage4-ds-serving-agent`）：DeepSeek 原生推理加速（MLA 压缩缓存 + MTP 投机解码）、基础模型 Web 对话控制台、RAG & Tool Calling 编排、INT4/AWQ/GGUF 吞吐压测
 - [ ] **远期算力升级演进**：随硬件升级逐步推进 `Eos-100M+`、更大规模 Sparse MoE、多模态与长上下文推理对齐

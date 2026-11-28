@@ -12,6 +12,9 @@
   - 单元测试：[tests/test_stage3_posttrain.py](../../tests/test_stage3_posttrain.py)
   - 四版本评测 JSON 报告：[outputs/eval/stage3_ds_eval.json](../../outputs/eval/stage3_ds_eval.json)
   - 产出权重：`models/adapters/eos_ds_{sft,dpo,grpo}_lora.pt`（仅 `2.31 MB`）→ 无损合并导出 `models/exports/eos_ds_29m_merged.pt`
+- **配套理论与感悟**：
+  - 对齐理论讲义：[04_后训练对齐原理_SFT_DPO_GRPO.md](../theory/04_后训练对齐原理_SFT_DPO_GRPO.md)
+  - 学习感悟复盘：[03_Eos-DeepSeek后训练全流程学习感悟.md](../insights/03_Eos-DeepSeek后训练全流程学习感悟.md)
 
 ---
 

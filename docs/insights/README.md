@@ -17,6 +17,6 @@
 | **阶段 1** | ✅ 已完成 | [01_基础模型核心算法与拆解实验.md](../experiments/01_基础模型核心算法与拆解实验.md) | [01_拆解大模型与核心算法学习感悟.md](./01_拆解大模型与核心算法学习感悟.md) | 亲眼看到 MLP 占 75% 参数、4-bit 省 62.6% 显存、激活大于 KV Cache 与漏套模板导致“出选择题”，大模型彻底祛魅 |
 | **阶段 2** | ✅ 已完成 | [02_从0预训练Mini-LLM实验记录.md](../experiments/02_从0预训练Mini-LLM实验记录.md) | [02_从0预训练Mini-LLM学习感悟.md](./02_从0预训练Mini-LLM学习感悟.md) | 亲手把 23M 随机权重从 Loss `7.04`（$\approx \ln 1024$）训到 `0.0088`，真正打通“字节→概率→语言→对话”的底层直觉 |
 | **阶段 2b** | ✅ 已合入 `main` | [02b_DeepSeek-V3架构复现实验记录.md](../experiments/02b_DeepSeek-V3架构复现实验记录.md) | [02b_DeepSeek-V3架构复现学习感悟.md](./02b_DeepSeek-V3架构复现学习感悟.md) | 纯 PyTorch 复现 MLA/DeepSeekMoE/Aux-Loss-Free/MTP，实证 KV 再省 58.3%、专家 `1.03×` 完美均衡与主干架构演进 |
-| **阶段 2c** | ✅ 已实测 | [02c_Eos-DeepSeek真实中文语料从0预训练记录.md](../experiments/02c_Eos-DeepSeek真实中文语料从0预训练记录.md) | _待补充_ | — |
-| **阶段 3** | 📋 下一阶段 | [03_基础模型后训练全流程实验计划.md](../experiments/03_基础模型后训练全流程实验计划.md) | _阶段 3 完成后生成_ | — |
-| **阶段 4** | 🧭 规划中 | [04_系统工程与部署进阶实验计划.md](../experiments/04_系统工程与部署进阶实验计划.md) | _阶段 4 完成后生成_ | — |
+| **阶段 2c** | ✅ 已合入 `main` | [02c_Eos-DeepSeek真实中文语料从0预训练记录.md](../experiments/02c_Eos-DeepSeek真实中文语料从0预训练记录.md) | [02c_Eos-DeepSeek真实中文语料预训练感悟.md](./02c_Eos-DeepSeek真实中文语料预训练感悟.md) | 30MB 真实中文语料 + BPE-6400 跑完 2000 步，`Val PPL` 从 `6,854.1` 降至 `42.49`，跨过“背诵→泛化”分水岭 |
+| **阶段 3** | ✅ 已实测 | [03_Eos-DeepSeek后训练全流程实验记录.md](../experiments/03_Eos-DeepSeek后训练全流程实验记录.md) | [03_Eos-DeepSeek后训练全流程学习感悟.md](./03_Eos-DeepSeek后训练全流程学习感悟.md) | 仅练 `2.01%` LoRA 参数跑通 SFT→DPO→GRPO→无损合并，亲历并修复 DPO 似然位移崩塌（RPO+NLL 锚定） |
+| **阶段 4** | 📋 下一阶段 | [04_系统工程与部署进阶实验计划.md](../experiments/04_系统工程与部署进阶实验计划.md) | _阶段 4 完成后生成_ | — |

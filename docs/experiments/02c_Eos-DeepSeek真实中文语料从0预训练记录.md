@@ -11,6 +11,9 @@
   - 单元测试：[tests/test_eos_ds_pretrain.py](../../tests/test_eos_ds_pretrain.py)
   - 实测报告：[outputs/from_scratch/eos_ds_pretrain_report.json](../../outputs/from_scratch/eos_ds_pretrain_report.json)
   - 产出权重与词表：`outputs/from_scratch/eos_ds_best.pt`、`eos_ds_latest.pt`、`eos_ds_tokenizer_6400.json`
+- **配套理论与感悟**：
+  - 架构理论：[02_DeepSeek-V3架构原理详解.md](../theory/02_DeepSeek-V3架构原理详解.md) · [03_GQA_Dense与DeepSeek-V3架构深度对比.md](../theory/03_GQA_Dense与DeepSeek-V3架构深度对比.md)
+  - 学习感悟：[02c_Eos-DeepSeek真实中文语料预训练感悟.md](../insights/02c_Eos-DeepSeek真实中文语料预训练感悟.md)
 
 ---
 

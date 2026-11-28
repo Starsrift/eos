@@ -4,7 +4,7 @@
 
 - **硬件基线**：NVIDIA GeForce RTX 3070（8GB / `8192 MiB` 显存，模型与训练峰值严格控制在 **6GB / `6144 MiB` 红线** 以内）
 - **环境基线**：`Python 3.13` + `uv` + `torch==2.7.1+cu126` + `transformers 4.57.x` + `peft 0.17.x` + `accelerate 1.10–1.11` + `bitsandbytes 0.48.x` + `datasets 3.6.x`
-- **总体路线图参考**：[学习与实战安排.md](../学习与实战安排.md) · [01_大模型核心算法与流程.md](../theory/01_大模型核心算法与流程.md) · [02_DeepSeek-V3架构原理详解.md](../theory/02_DeepSeek-V3架构原理详解.md) · [学习感悟目录](../insights/README.md)
+- **总体路线图参考**：[学习与实战安排.md](../学习与实战安排.md) · 理论讲义（[01 核心算法](../theory/01_大模型核心算法与流程.md) · [02 DeepSeek-V3](../theory/02_DeepSeek-V3架构原理详解.md) · [03 GQA vs DS-V3](../theory/03_GQA_Dense与DeepSeek-V3架构深度对比.md) · [04 后训练对齐](../theory/04_后训练对齐原理_SFT_DPO_GRPO.md)） · [学习感悟目录](../insights/README.md)
 
 ---
 
@@ -16,9 +16,9 @@
 | **Exp 01** | 阶段 1：核心算法验证与基础模型拆解 | ✅ 已完成 | [01_基础模型核心算法与拆解实验.md](./01_基础模型核心算法与拆解实验.md) | [阶段 1 感悟](../insights/01_拆解大模型与核心算法学习感悟.md) | `labs/stage1_*.py`、`outputs/logs/stage1_report.json` |
 | **Exp 02** | 阶段 2：从 0 预训练 Mini-LLM（23.08M） | ✅ 已完成 | [02_从0预训练Mini-LLM实验记录.md](./02_从0预训练Mini-LLM实验记录.md) | [阶段 2 感悟](../insights/02_从0预训练Mini-LLM学习感悟.md) | `src/ai_pipeline/from_scratch/`、`outputs/from_scratch/stage2_report.json` |
 | **Exp 02b** | 主干架构升级：DeepSeek-V3（MLA + MoE + MTP） | ✅ 已合入 `main` | [02b_DeepSeek-V3架构复现实验记录.md](./02b_DeepSeek-V3架构复现实验记录.md) | [阶段 2b 感悟](../insights/02b_DeepSeek-V3架构复现学习感悟.md) | `from_scratch/deepseek_v3.py`、`train_deepseek.py`、`test_deepseek_v3.py` |
-| **Exp 02c** | 分支实验：Eos-DeepSeek-29M 真实中文语料预训练 | ✅ 已实测 (`Val PPL 42.49`) | [02c_Eos-DeepSeek真实中文语料从0预训练记录.md](./02c_Eos-DeepSeek真实中文语料从0预训练记录.md) | _待补充_ | `corpus_builder.py`、`pretrain_eos_ds.py`、`eos_ds_pretrain_report.json` |
-| **Exp 03** | 阶段 3：Eos-DeepSeek 后训练全流程（LoRA/SFT/DPO/GRPO） | ✅ 已完成 (`exp/stage3-ds-posttrain`) | [03_Eos-DeepSeek后训练全流程实验记录.md](./03_Eos-DeepSeek后训练全流程实验记录.md) · [计划](./03_基础模型后训练全流程实验计划.md) | _待完成后生成_ | `src/ai_pipeline/posttrain/`、`outputs/eval/stage3_ds_eval.json` |
-| **Exp 04** | 阶段 4：DeepSeek 原生推理优化与系统工程部署 | 🧭 规划中 | [04_系统工程与部署进阶实验计划.md](./04_系统工程与部署进阶实验计划.md) | _待完成后生成_ | `deepseek_v3.py`、`server.py`、`web/`、`models/exports/` |
+| **Exp 02c** | 真实中文语料预训练：Eos-DeepSeek-29M | ✅ 已合入 `main` (`Val PPL 42.49`) | [02c_Eos-DeepSeek真实中文语料从0预训练记录.md](./02c_Eos-DeepSeek真实中文语料从0预训练记录.md) | [阶段 2c 感悟](../insights/02c_Eos-DeepSeek真实中文语料预训练感悟.md) | `corpus_builder.py`、`pretrain_eos_ds.py`、`eos_ds_pretrain_report.json` |
+| **Exp 03** | 阶段 3：Eos-DeepSeek 后训练全流程（LoRA/SFT/DPO/GRPO） | ✅ 已完成 (`exp/stage3-ds-posttrain`) | [03_Eos-DeepSeek后训练全流程实验记录.md](./03_Eos-DeepSeek后训练全流程实验记录.md) · [计划](./03_基础模型后训练全流程实验计划.md) | [阶段 3 感悟](../insights/03_Eos-DeepSeek后训练全流程学习感悟.md) | `src/ai_pipeline/posttrain/`、`outputs/eval/stage3_ds_eval.json` |
+| **Exp 04** | 阶段 4：DeepSeek 原生推理优化与系统工程部署 | 📋 下一阶段 | [04_系统工程与部署进阶实验计划.md](./04_系统工程与部署进阶实验计划.md) | _待完成后生成_ | `deepseek_v3.py`、`server.py`、`web/`、`models/exports/` |
 
 ---
 
