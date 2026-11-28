@@ -214,7 +214,7 @@ eos/
 本项目遵循 **“总览统筹 → 理论打底 → 逐步实操 → 复盘感悟”** 的闭环沉淀方式，全部文档统一维护在 `docs/` 下：
 
 - **项目总览**：[docs/学习与实战安排.md](./docs/学习与实战安排.md)
-- **理论讲义**：[01_大模型核心算法与流程.md](./docs/theory/01_大模型核心算法与流程.md) · [02_DeepSeek-V3架构原理详解.md](./docs/theory/02_DeepSeek-V3架构原理详解.md)
+- **理论讲义**：[01_大模型核心算法与流程.md](./docs/theory/01_大模型核心算法与流程.md) · [02_DeepSeek-V3架构原理详解.md](./docs/theory/02_DeepSeek-V3架构原理详解.md) · [03_GQA_Dense与DeepSeek-V3架构深度对比.md](./docs/theory/03_GQA_Dense与DeepSeek-V3架构深度对比.md)
 - **实验步骤与计划目录**：[docs/experiments/README.md](./docs/experiments/README.md)（含已完成阶段 0–2b 实测全记录、阶段 3–5 详细计划与标准模板）
 - **理论结合实践感悟**：[docs/insights/README.md](./docs/insights/README.md)（沉淀每个阶段从理论公式到真实 GPU 现象的深度复盘）
 

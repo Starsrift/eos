@@ -11,7 +11,7 @@
   - 架构单元测试：[tests/test_deepseek_v3.py](../../tests/test_deepseek_v3.py)
   - 实测报告：[outputs/from_scratch/deepseek_v3_report.json](../../outputs/from_scratch/deepseek_v3_report.json)
 - **配套理论与感悟**：
-  - 架构原理讲义：[02_DeepSeek-V3架构原理详解.md](../theory/02_DeepSeek-V3架构原理详解.md)
+  - 架构原理讲义：[02_DeepSeek-V3架构原理详解.md](../theory/02_DeepSeek-V3架构原理详解.md) · [03_GQA_Dense与DeepSeek-V3架构深度对比.md](../theory/03_GQA_Dense与DeepSeek-V3架构深度对比.md)
   - 学习感悟复盘：[02b_DeepSeek-V3架构复现学习感悟.md](../insights/02b_DeepSeek-V3架构复现学习感悟.md)
 
 ---

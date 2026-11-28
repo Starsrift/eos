@@ -5,7 +5,7 @@
 - **日期**：2026-11-29
 - **项目总览**：[学习与实战安排.md](../学习与实战安排.md)
 - **对应实验步骤**：[02b_DeepSeek-V3架构复现实验记录.md](../experiments/02b_DeepSeek-V3架构复现实验记录.md)
-- **参考理论讲义**：[02_DeepSeek-V3架构原理详解.md](../theory/02_DeepSeek-V3架构原理详解.md)
+- **参考理论讲义**：[02_DeepSeek-V3架构原理详解.md](../theory/02_DeepSeek-V3架构原理详解.md) · [03_GQA_Dense与DeepSeek-V3架构深度对比.md](../theory/03_GQA_Dense与DeepSeek-V3架构深度对比.md)
 
 ---
 
